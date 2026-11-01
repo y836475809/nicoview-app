@@ -137,8 +137,35 @@
         .label-tag {
             background-color: lightpink
         }
+        .parent-container {
+            display: flex;
+
+            height: 100%;
+            margin-bottom: var(--margin);
+        }
+        .sidebar-container {
+            width: 250px;
+            height: 100%;
+            background-color: var(--control-color);
+        }
+        .item-icon {
+            margin-right: 5px;
+            color: royalblue;
+        }
+        .content-container {
+            width: calc(100% - 250px);
+            height: 100%;
+        }
     </style>
-    
+
+    <div class="parent-container">
+        <div class="sidebar-container">
+            <listview items={ state.parentItems } actions={ listActions }>
+                <i class={getItemicon(listItemData)}></i>
+                <div>{ listItemData.query }</div>
+            </listview>
+        </div>
+    <div class="content-container">
     <div style="display: flex;">
         <div class="selected-container center-v">
             <div>検索条件</div>
@@ -188,6 +215,8 @@
     <pagination obs={pagination_obs}></pagination>
     <div class="search-grid-container">
         <nico-grid if={state.gridData} ...{state.gridData}></nico-grid>
+    </div>
+    </div>
     </div>
     <modal-dialog if={ state.dialogEmitter }  emitter={ state.dialogEmitter } ></modal-dialog>
 

@@ -1,45 +1,67 @@
 import mitt from 'mitt';
-import { MyObservable, window_obs } from "@lib/my-observable.js";
+import { MyObservable } from "@lib/my-observable.js";
 import {logger} from "@lib/logger.js";
 import { buttonFormatter } from "@renderer/common/nico-grid-formatter.js";
 import {mountNicoGrid} from "@renderer/common/nico-grid-mount.js";
 
+import Listview from '@renderer/common/listview.riot';
 import NicoGrid from '@renderer/common/nico-grid.riot';
 import ModalDialog from '@renderer/common/modal-dialog.riot';
 
-/** @type {MyObservable} */
-const main_obs = window_obs;
-
-/**
- * 
- * @param {number} msec 
- */
-const wait = async (msec) => {
-    await new Promise(resolve => setTimeout(resolve, msec)); 
-};
-
 const nico_grid_name = "library-nico-grid";
 
+/** @type {LibraryViewComponent} */
 export default {
     state:{
         num_filtered_items:0,
         num_items:0,
         /** @type {import('@/types/events.js').DialogEmitter} */
-        dialogEmitter: mitt()
+        dialogEmitter: mitt(),
+        parentItems: [],
+        gridData: null
     },
 
     /** @type {{title:string, id:string}[]} */
     search_targets:[],
 
-    /** @type {ModalDialog} */
-    modal_dialog:null,
-
     components: {
+        'listview': Listview,
         'nico-grid': NicoGrid,
         'modal-dialog': ModalDialog
     },
+    itemClick(index){
+        const item = this.state.parentItems[index];
+        const query = item.query;
+        const target_ids = item.target_ids;
 
+        const search_elm = this.getSearchInputElm();
+        search_elm.value = query;
+        this.setSearchTargets(target_ids);
+
+        this.filterItems(query, target_ids);
+    },
+    itemDelete(index){
+        const items = [...this.state.parentItems];
+        items.splice(index, 1); 
+        this.update({
+            parentItems: items
+        });
+    },
+    itemMove(formIndex, toIndex){
+        const updatedList = [...this.state.parentItems];
+        const [movedItem] = updatedList.splice(formIndex, 1);
+        updatedList.splice(toIndex, 0, movedItem);
+        this.update({
+            parentItems: updatedList
+        });
+    },
     async onBeforeMount(props) {
+        this.listActions = {
+            click: (index) => this.itemClick(index),
+            delete: (index) => this.itemDelete(index),
+            move: (index1, index2) => this.itemMove(index1, index2)
+        };
+
         const infoFormatter = (id, value, data)=> {
             const video_id = data.video_id;
             const video_type = data.video_type;
@@ -97,7 +119,7 @@ export default {
                     video_id: data.video_id,
                     thumb_img:data.thumb_img,
                     time: 0
-                }
+                };
                 await window.electronAPI.invoke('stack:addItem', item);
             }
             if(cmd_id == "bookmark"){
@@ -106,7 +128,7 @@ export default {
                     video_id: data.video_id,
                     time: 0,
                     marked: false
-                }
+                };
                 await window.electronAPI.invoke('bookmark:addItem', item);
             }
         });
@@ -141,7 +163,13 @@ export default {
         });
 
         /** @type {{title:string, id:string}[]} */
-        this.search_targets = props.search_targets;
+        this.search_targets = [
+            { title: "名前", id: "title" }, 
+            { title: "タグ", id: "tags" }, 
+            { title: "ID",   id: "id" }, 
+            { title: "画質", id: "is_economy" }, 
+            { title: "動画形式", id: "video_type" }
+        ]; 
 
         window.electronAPI.on('library:filter', (query) => {
             const target_ids = this.getSearchTargetIDs();
@@ -155,34 +183,29 @@ export default {
 
         const library_items = await window.electronAPI.invoke('library:getItems');
         await this.loadLibraryItems(library_items);
-
-        main_obs.on("library:search-item-dlbclicked", (
-            /** @type {LibrarySearchItem} */ item) => {
-            const query = item.query;
-            const target_ids = item.target_ids;
-
-            const search_elm = this.getSearchInputElm();
-            search_elm.value = query;
-            this.setSearchTargets(target_ids);
-
-            this.filterItems(query, target_ids);      
-        }); 
         
-        main_obs.on("library:scrollto", async (video_id) => { 
-            const index = await this.nico_grid_obs.triggerReturn("get-index-by-id", {
-                id: "video_id",
-                value: video_id 
-            });
-            this.nico_grid_obs.trigger("scroll-to-index", {
-                index,
-                position:"top"
-            });
-            this.nico_grid_obs.trigger("set-selected-by-index", {
-                index
-            });
-        });
+        // main_obs.on("library:scrollto", async (video_id) => { 
+        //     const index = await this.nico_grid_obs.triggerReturn("get-index-by-id", {
+        //         id: "video_id",
+        //         value: video_id 
+        //     });
+        //     this.nico_grid_obs.trigger("scroll-to-index", {
+        //         index,
+        //         position:"top"
+        //     });
+        //     this.nico_grid_obs.trigger("set-selected-by-index", {
+        //         index
+        //     });
+        // });
     },
-    async onMounted() {
+    onMounted() {
+        this.loadItems();
+    },
+    async loadItems(){
+        const items = await window.electronAPI.invoke('library:getSearchItems');
+        this.update({
+            parentItems: items
+        });
     },
     getSearchTargetElmID(id) {
         return `search-target-${id}`;
@@ -197,12 +220,10 @@ export default {
         return this.$(`#${id}`);
     },
     getSearchTargetEnable() {
-        /** @type {HTMLElement} */
         const elm = this.$(".search-target-container");
         return elm.classList.contains("search-target-none") === false;
     },
     setSearchTargetEnable(enable) {
-        /** @type {HTMLElement} */
         const elm = this.$(".search-target-container");
         if(enable){
             elm.classList.remove("search-target-none");
@@ -220,7 +241,7 @@ export default {
     },
     getSearchTargetIDs() { 
         if(!this.getSearchTargetEnable()){
-            return null;
+            return [];
         }
 
         /** @type {string[]} */
@@ -251,12 +272,10 @@ export default {
             elm.checked = target_ids.includes(target.id);
         });
     },
-    /**
-     * 
-     * @returns {HTMLInputElement}
-     */
     getSearchInputElm() {
-        return this.$(".search-container > .search-input");
+        /** @type {HTMLInputElement|null} */
+        const elm = this.$(".search-container > .search-input");
+        return elm;
     },
     /**
      * 
@@ -295,7 +314,7 @@ export default {
         
         const search_elm = this.getSearchInputElm();
         search_elm.value = "";
-        this.filterItems(""); 
+        this.filterItems("", []); 
     },
     onclickSaveSearch() {
         const search_elm = this.getSearchInputElm();
@@ -304,9 +323,12 @@ export default {
             return;
         }
         
+        /** @type {LibrarySearchItem} */
         const item = { 
             title: query, 
-            query: query
+            query: query,
+            target_ids: [],
+            marked: false
         };
 
         const target_ids = this.getSearchTargetIDs();
@@ -314,16 +336,21 @@ export default {
             item.target_ids = target_ids;
         }
 
-        main_obs.trigger("library:sidebar:add-search-item", { item });
+        const items = [...this.state.parentItems];
+        items.push(item);
+        this.update({
+            parentItems: items
+        });
     },
     /**
      * 
      * @param {LibraryItem[]} items 
      */
     async loadLibraryItems(items) {
-        this.state.num_items = items.length;
-        this.state.num_filtered_items = this.state.num_items;
-
+        this.update({
+            num_items: items.length,
+            num_filtered_items: items.length
+        });
         await this.nico_grid_obs.triggerReturn("set-data", {
             key_id: "video_id",
             items: items

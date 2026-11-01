@@ -87,8 +87,48 @@
             max-width: 180px;
             height: auto;
         }
+
+        .parent-container {
+            display: flex;
+            height: 100%;
+            margin-bottom: var(--margin);
+        }
+        .sidebar-container {
+            width: 250px;
+            height: 100%;
+            background-color: var(--control-color);
+        }
+        .item-icon {
+            margin-right: 5px;
+            color: royalblue;
+        }
+        .item-icon-selected {
+            margin-right: 5px;
+            color: red;
+        }
+        .content-container {
+            width: calc(100% - 250px);
+            height: 100%;
+        }
+        .item-text {
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+            width: 100%;
+        }
     </style>      
 
+    <div class="parent-container">
+        <div class="sidebar-container">
+            <listview items={ state.parentItems } actions={ listActions }>
+                <i class={`fas fa-square ${listItemData.marked ? 'item-icon-selected' : 'item-icon'}`}></i>
+                <div class="item-text" 
+                    title={ `[${listItemData.creator}] ${listItemData.title}` }>
+                    { `[${listItemData.creator}] ${listItemData.title}` }
+                </div>
+            </listview>
+        </div>
+    <div class="content-container">
     <div class="mylist-container">
         <input class="mylist-input" type="text" placeholder="mylist/id or user/id" onkeydown={onkeydownUpdateMylist}/>
         <div class="update-button center-hv" title="更新", onclick={onclickUpdateMylist}>
@@ -101,6 +141,8 @@
     <div class="mylist-description">{state.mylist_description}</div>
     <div class="mylist-grid-container">
         <nico-grid if={state.gridData} ...{state.gridData}></nico-grid>
+    </div>
+    </div>
     </div>
     <modal-dialog if={ state.dialogEmitter }  emitter={ state.dialogEmitter } ></modal-dialog>
     

@@ -4,6 +4,7 @@ import { mountNicoGrid } from "@renderer/common/nico-grid-mount.js";
 import { MyObservable, window_obs } from "@lib/my-observable.js";
 import { logger } from "@lib/logger.js";
 
+import Listview from '@renderer/common/listview.riot';
 import NicoGrid from '@renderer/common/nico-grid.riot';
 import ModalDialog from '@renderer/common/modal-dialog.riot';
 
@@ -29,7 +30,8 @@ export default {
     state:{
         mylist_description:"",
         /** @type {import('@/types/events.js').DialogEmitter} */
-        dialogEmitter: mitt()
+        dialogEmitter: mitt(),
+        parentItems:[]
     },
 
     /** @type {string} */
@@ -57,11 +59,60 @@ export default {
     },
 
     components: {
+        'listview': Listview,
         'nico-grid': NicoGrid,
         'modal-dialog': ModalDialog
     },
+    async itemClick(index){
+        const item = this.state.parentItems[index]
+        const mylist_id = item.mylist_id;
+        if(this.loaded_mylist_id == mylist_id){
+            await this.updateMylist();
+        }else{
+            try {
+                const mylist = await window.electronAPI.invoke('mylist:getPage', mylist_id)
+                this.setMylistID(mylist_id);
+                await this.setMylist(mylist); 
+            } catch (error) {
+                logger.error(error);
+                await window.electronAPI.invoke('showErrorMsgBox', error.message);
+            }
+        }
+    },
+    async itemDelete(index){
+        const item = this.state.parentItems[index]
+        const mylist_id = item.mylist_id;
+        await window.electronAPI.invoke('mylist:deletPage', mylist_id);
 
+        const curMylistDd = this.getMylistID();
+        if(await this.hasMylistID(curMylistDd)){
+            this.is_current_fav = true;
+        }else{
+            // 現在表示されているmylistが削除された場合、お気に入り消す
+            this.is_current_fav = false;
+        }
+
+        const items = [...this.state.parentItems];
+        items.splice(index, 1); 
+        this.update({
+            parentItems: items
+        });
+    },
+    itemMove(formIndex, toIndex){
+        const updatedList = [...this.state.parentItems];
+        const [movedItem] = updatedList.splice(formIndex, 1);
+        updatedList.splice(toIndex, 0, movedItem);
+        this.update({
+            parentItems: updatedList
+        });
+    },
     async onBeforeMount() {  
+        this.listActions = {
+            click: (index) => this.itemClick(index),
+            delete: (index) => this.itemDelete(index),
+            move: (index1, index2) => this.itemMove(index1, index2)
+        };
+
         window.electronAPI.on('library:addItem', (item) => {
             const video_id = item.video_id;
             this.nico_grid_obs.trigger("update-item", {
@@ -112,23 +163,6 @@ export default {
             }
         });
 
-        main_obs.on("mylist:item-dlbclicked", async (item) => {
-            /** @type {string} */
-            const mylist_id = item.mylist_id;
-            if(this.loaded_mylist_id == mylist_id){
-                await this.updateMylist();
-            }else{
-                try {
-                    const mylist = await window.electronAPI.invoke('mylist:getPage', mylist_id)
-                    this.setMylistID(mylist_id);
-                    await this.setMylist(mylist); 
-                } catch (error) {
-                    logger.error(error);
-                    await window.electronAPI.invoke('showErrorMsgBox', error.message);
-                }
-            }
-        });
-
         main_obs.on("mylist:load-mylist", async(mylist_id)=> {
             this.setMylistID(mylist_id);
             try {
@@ -137,7 +171,7 @@ export default {
                 }else{
                     await this.getMylist(mylist_id);
                 }
-                main_obs.trigger("mylist:sidebar:select-item", { mylist_id });
+                // main_obs.trigger("mylist:sidebar:select-item", { mylist_id });
             } catch (error) {
                 if(!error.cancel){
                     logger.error(error);
@@ -146,23 +180,23 @@ export default {
             }   
         });
 
-        main_obs.on("mylist:items-deleted", async (args)=> {
-            /** @type {{items:MyListIndexItem[]}} */
-            const { items } = args;
-            items.forEach(item => {
-                const mylist_id = item.mylist_id;
-                window.electronAPI.invoke('mylist:deletPage', mylist_id);
-            }); 
+        // main_obs.on("mylist:items-deleted", async (args)=> {
+        //     /** @type {{items:MyListIndexItem[]}} */
+        //     const { items } = args;
+        //     items.forEach(item => {
+        //         const mylist_id = item.mylist_id;
+        //         window.electronAPI.invoke('mylist:deletPage', mylist_id);
+        //     }); 
 
-            const mylist_id = this.getMylistID();
-            if(await this.hasMylistID(mylist_id)){
-                this.is_current_fav = true;
-            }else{
-                // 現在表示されているmylistが削除された場合、お気に入り消す
-                this.is_current_fav = false;
-            }
-            this.update();
-        });
+        //     const mylist_id = this.getMylistID();
+        //     if(await this.hasMylistID(mylist_id)){
+        //         this.is_current_fav = true;
+        //     }else{
+        //         // 現在表示されているmylistが削除された場合、お気に入り消す
+        //         this.is_current_fav = false;
+        //     }
+        //     this.update();
+        // });
 
         window.addEventListener("beforeunload", async (event) => { // eslint-disable-line no-unused-vars
             const mylist_id_list = await this.getMylistIDList();
@@ -180,8 +214,17 @@ export default {
             /** @type {string} */
             const mylist_id = data.mylist_id;
             const url = value;
-            const html = await window.electronAPI.invoke('mylist:getImageHtml', mylist_id, url);
-            return `<div class="mylist-grid-img-holder">${html}</div>`;
+            // TODO asyncなのでmylistのサムネイルがobjectになってしまう
+            const retUrl = await window.electronAPI.invoke('mylist:getImageHtml', mylist_id, url);
+            if(retUrl.startsWith("data:image/")){
+                const image = new Image();
+                image.src = retUrl;
+                image.classList.add("mylist-grid-thumb", "mylist-img");
+                return `<div class="mylist-grid-img-holder">${image.outerHTML}</div>`;
+            }else{
+                const imgHtml = `<img src="${retUrl}" class="mylist-grid-thumb mylist-img"/>`;
+                return `<div class="mylist-grid-img-holder">${imgHtml}</div>`;
+            }
         };
 
         const htmlFormatter = (id, value, data)=> {
@@ -278,6 +321,14 @@ export default {
         this.update({
             gridData:gridData
         });
+
+        this.loadItems();
+    },
+    async loadItems() {
+        const items = await window.electronAPI.invoke('mylist:getItems');
+        this.update({
+            parentItems: items
+        });
     },
     async onMounted() {
     },
@@ -286,8 +337,9 @@ export default {
      * @returns {Promise<string[]>}
      */
     async getMylistIDList() {
-        /** @type {{items:MyListIndexItem[]}} */
-        const { items } = await main_obs.triggerReturn("mylist:sidebar:get-items");
+        // /** @type {{items:MyListIndexItem[]}} */
+        // const { items } = await main_obs.triggerReturn("mylist:sidebar:get-items");
+        const items = [...this.state.parentItems];
         const mylist_id_list = items.map(item => {
             return item.mylist_id;
         });
@@ -356,8 +408,8 @@ export default {
         }else{
             this.is_current_fav = false;
         }
-        main_obs.trigger("mylist:sidebar:select-item", { mylist_id: mylist.mylist_id });
-        this.update();
+        // main_obs.trigger("mylist:sidebar:select-item", { mylist_id: mylist.mylist_id });
+        // this.update();
 
         this.setData(mylist);
     },
@@ -410,15 +462,34 @@ export default {
         const mylist_id_list = await this.getMylistIDList();
         mylist_id_list.push(mylist_id);
         await window.electronAPI.invoke('mylist:setImageIds', mylist_id_list);
-
+        await window.electronAPI.invoke('mylist:savePage', mylist_id);
+        
         const item = {
             title: mylist.title,
             mylist_id: mylist_id,
             creator: mylist.creator
         };
-        main_obs.trigger("mylist:sidebar:add-item", item);
-        await window.electronAPI.invoke('mylist:savePage', mylist_id);
+        // main_obs.trigger("mylist:sidebar:add-item", item);
+        const items = [...this.state.parentItems];
+        items.push(item);
+        this.update({
+            parentItems: items
+        });
     },
+
+    _getBase64(img){
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        const data = canvas.toDataURL("image/jpeg");
+        return data;
+    },
+
     /**
      * 
      * @param {string} mylist_id 
@@ -427,7 +498,12 @@ export default {
         /** @type {HTMLImageElement[]} */
         const elms = this.$$(".mylist-img");
         elms.forEach(async elm => {
-            await window.electronAPI.invoke('mylist:setImage', mylist_id, elm);
+            const url = elm.src;
+            const exists = await window.electronAPI.invoke('mylist:existsImage', mylist_id, url);
+            if(exists && elm.naturalWidth > 0 && elm.naturalHeight > 0){
+                const base64Data = this._getBase64(elm);
+                await window.electronAPI.invoke('mylist:setImage', mylist_id, url, base64Data);
+            }
         });
     },
     onCancelUpdate() {

@@ -64,8 +64,11 @@ export function registerMyListHandlers(config, sendMain){
     myIpcMain.handle('mylist:setImageIds', async (event, mylistIds) => {
         nico_mylist_image_cache.setExistLocalIDList(mylistIds);
     });
-    myIpcMain.handle('mylist:setImage', async (event, mylistId, imageElem) => {
-        nico_mylist_image_cache.setImage(mylistId, imageElem);
+    myIpcMain.handle('mylist:setImage', async (event, mylistId, url, base64Data) => {
+        nico_mylist_image_cache.setImage(mylistId, url, base64Data);
+    });
+    myIpcMain.handle('mylist:existsImage', async (event, mylistId, url) => {
+        return nico_mylist_image_cache.existsImage(mylistId, url);
     });
     myIpcMain.handle('mylist:fetchPage', async (event, mylistId) => {
         nico_mylist = new NicoMylist();

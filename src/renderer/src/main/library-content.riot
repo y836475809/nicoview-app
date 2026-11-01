@@ -124,8 +124,39 @@
             width: 180px;
             height: 135px;
         }
-    </style>
+        .library-container {
+            display: flex;
+            height: 100%;
+            margin-bottom: var(--margin);
+        }
+        .library-sidebar {
+            /*width: 100%;*/
+            width: 250px;
+            height: 100%;
+            background-color: var(--control-color);
 
+        }
+        .item-icon {
+            margin-right: 5px;
+            color: royalblue;
+        }
+        .library-content-container {
+            width: calc(100% - 250px);
+            height: 100%;
+        }
+    </style>
+    
+    <div class="library-container">
+        <div class="library-sidebar">
+        <listview items={ state.parentItems } 
+            actions={ listActions }>
+            <i class="fas fa-square item-icon"></i>
+            <div class="item-body">
+                { listItemData.title }
+            </div>
+        </listview>
+        </div>
+    <div class="library-content-container">
     <div class="library-controls-container">
         <div class="item-info center-v">項目数 {state.num_filtered_items.toLocaleString()}/{state.num_items.toLocaleString()}</div>
         <div class="search-container">
@@ -153,6 +184,8 @@
     <div class="library-grid-container">
         <nico-grid if={state.gridData} ...{state.gridData}>
         </nico-grid>
+    </div>
+    </div>
     </div>
     <modal-dialog if={ state.dialogEmitter }  emitter={ state.dialogEmitter } ></modal-dialog>
 

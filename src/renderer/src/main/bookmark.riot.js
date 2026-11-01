@@ -1,14 +1,13 @@
 import * as time_format from "@lib/time-format.js";
-import { MyObservable, window_obs } from "@lib/my-observable.js";
 
 import Listview from '@renderer/common/listview.riot';
 
-/** @type {MyObservable} */
-const main_obs = window_obs;
 
 export default {
-    /** @type {MyObservable} */
-    obs_listview:null,
+    state:{
+        parentItems:[]
+    },
+
     sb_button_icon:"fas fa-chevron-left",
     name: "bookmark",
 
@@ -29,16 +28,31 @@ export default {
         sidebar.style.height = (new_height + 35) + "px";
         content.style.height = new_height + "px";
     },
+    async itemClick(index){
+        const item = this.state.parentItems[index];
+        const videoId = item.video_id;
+        window.electronAPI.invoke('player:play', videoId, false);
+    },
+    itemDelete(index){
+        const items = [...this.state.parentItems];
+        items.splice(index, 1); 
+        this.update({
+            parentItems: items
+        });
+    },
+    itemMove(formIndex, toIndex){
+        const updatedList = [...this.state.parentItems];
+        const [movedItem] = updatedList.splice(formIndex, 1);
+        updatedList.splice(toIndex, 0, movedItem);
+        this.update({
+            parentItems: updatedList
+        });
+    },
     onBeforeMount() {
-        this.obs_listview = new MyObservable();
-
-        /**
-         * 
-         * @param {BookmarkItem} item 
-         * @returns {string}
-         */
-        this.geticon = (item) => {  // eslint-disable-line no-unused-vars
-            return "fas fa-bookmark fa-lg";
+        this.listActions = {
+            click: (index) => this.itemClick(index),
+            delete: (index) => this.itemDelete(index),
+            move: (index1, index2) => this.itemMove(index1, index2)
         };
 
         /**
@@ -54,39 +68,21 @@ export default {
                 return title;
             }
         };
-
-        this.obs_listview.on("changed", async (args) => {
-            /** @type {{items:BookmarkItem[]}} */
-            const { items } = args;
-            await window.electronAPI.invoke('bookmark:saveItems', items);
-            this.resizeHeight(items);
-        });
-
-        this.obs_listview.onReturn("show-contextmenu", async (e, args) => {
-            /** @type {{items:BookmarkItem[]}} */
-            const { items } = args;
-            // TODO
-            // const menu_id = await myapi.ipc.popupContextMenu("listview-bookmark", {items});
-            // if(menu_id=="go-to-library"){
-            //     const video_id = items[0].video_id;
-            //     const exist = await myapi.ipc.Library.hasItem(video_id);
-            //     if(exist){
-            //         main_obs.trigger("main:select-page", "library");
-            //         main_obs.trigger("library:scrollto", video_id);     
-            //     } 
-            // }
-            // if(menu_id=="toggle-mark"){
-            //     this.obs_listview.trigger("toggle-mark", { items });
-            // }
-        });
         
         window.electronAPI.on('bookmark:additem', (item) => {
-             this.obs_listview.trigger("addList", { items:[item] });
+            const items = [...this.state.parentItems];
+            items.push(item); 
+            this.update({
+                parentItems: items
+            });
         });
+
+        this.loadItems();
     },
-    async onMounted() {
+    async loadItems(){
         const items = await window.electronAPI.invoke('bookmark:getItems');
-        this.obs_listview.trigger("loadData", { items });
-        this.resizeHeight(items);
+        this.update({
+            parentItems: items
+        });
     }
 }; 

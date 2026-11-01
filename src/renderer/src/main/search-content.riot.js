@@ -5,6 +5,7 @@ import { NicoSearchParams, NicoSearch, searchItems } from "@lib/nico-search.js";
 import { MyObservable, window_obs } from "@lib/my-observable.js";
 import { logger } from "@lib/logger.js";
 
+import Listview from '@renderer/common/listview.riot';
 import Pagination from '@renderer/main/pagination.riot';
 import NicoGrid from '@renderer/common/nico-grid.riot';
 import ModalDialog from '@renderer/common/modal-dialog.riot';
@@ -54,7 +55,8 @@ export default {
     state:{
         sort_title:"",
         search_target_title:"",
-        dialogEmitter: mitt()
+        dialogEmitter: mitt(),
+        parentItems:[]
     },
 
     /** @type {NicoSearchSortItem[]} */
@@ -75,12 +77,56 @@ export default {
     doSearch: false,
 
     components: {
+        'listview': Listview,
         'pagination': Pagination,
         'nico-grid': NicoGrid,
         'modal-dialog': ModalDialog
     },
 
+    getItemicon(item){
+        const search_target = item.search_target;
+        if(search_target == "keyword"){
+            return "fas fa-ellipsis-h item-icon";
+        }
+        if(search_target == "tag"){
+            return "fas fa-tag fa-lg item-icon";
+        }
+        return 'fas fa-square item-icon';
+    },
+    async itemClick(index){
+        const elm = this.getSearchInputElm();
+        const item = this.state.parentItems[index];
+        elm.value = item.query;
+        this.nico_search_params.target(item.search_target);
+        this.nico_search_params.query(item.query);
+        this.nico_search_params.page(item.page); //TODO move last?
+        this.nico_search_params.sortName(item.sort_name);
+        this.nico_search_params.sortOder(item.sort_order);
+        this.setSearchState(item.sort_name, item.sort_order, item.search_target);
+        await this.search();
+    },
+    itemDelete(index){
+        const items = [...this.state.parentItems];
+        items.splice(index, 1); 
+        this.update({
+            parentItems: items
+        });
+    },
+    itemMove(formIndex, toIndex){
+        const updatedList = [...this.state.parentItems];
+        const [movedItem] = updatedList.splice(formIndex, 1);
+        updatedList.splice(toIndex, 0, movedItem);
+        this.update({
+            parentItems: updatedList
+        });
+    },
     async onBeforeMount() {
+        this.listActions = {
+            click: (index) => this.itemClick(index),
+            delete: (index) => this.itemDelete(index),
+            move: (index1, index2) => this.itemMove(index1, index2)
+        };
+
         this.pagination_obs = new MyObservable();
 
         const search_limit = 32;
@@ -131,21 +177,6 @@ export default {
                     break;
                 }
             }
-        });
-
-        main_obs.on("search:item-dlbclicked", async (
-            /** @type {NicoSearchParamsItem} */ item) => {
-            const elm = this.getSearchInputElm();
-            elm.value = item.query;
-            this.nico_search_params.target(item.search_target);
-            this.nico_search_params.query(item.query);
-            this.nico_search_params.page(item.page); //TODO move last?
-            this.nico_search_params.sortName(item.sort_name);
-            this.nico_search_params.sortOder(item.sort_order);
-
-            this.setSearchState(item.sort_name, item.sort_order, item.search_target);
-
-            await this.search();
         });
 
         main_obs.on("search:search-tag", async (args)=> {
@@ -271,6 +302,14 @@ export default {
         this.nico_search_params.target(search_target_item.target);
 
         this.update();
+
+        this.loadItems();
+    },
+    async loadItems(){
+        const items = await window.electronAPI.invoke('nicoSearch:getItems');
+        this.update({
+            parentItems: items
+        });
     },
     async loadSearchConfig() {
         const appConfig = await window.electronAPI.invoke('config:get');
@@ -465,14 +504,19 @@ export default {
         }
 
         const { sort_name, sort_order, search_target } = this.nico_search_params.getParams();
+        /** @type {NicoSearchItem} */
         const cond = {
+            title: elm.value,
             query: elm.value,
             sort_name: sort_name,
             sort_order: sort_order,
-            search_target: search_target,
-            page: 1
+            search_target: search_target
         };
         
-        main_obs.trigger("search:sidebar:add-item", cond);
+        const items = [...this.state.parentItems];
+        items.push(cond);
+        this.update({
+            parentItems: items
+        });
     }
 };

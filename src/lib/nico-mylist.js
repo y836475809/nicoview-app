@@ -207,52 +207,56 @@ export class NicoMylistImageCache {
 
     getImageHtml(mylist_id, url){
         if(this._existLocal(mylist_id)){
-            const image = new Image();
             if(this._has(mylist_id, url)){
-                // TODO <img src="${url}" ?
-                image.src = this._map.get(mylist_id).get(url);
+                return this._map.get(mylist_id).get(url);
             }else{
+                // TODO
                 if(this._isImgData(url)){
-                    image.src = url;
+                    // image.src = url;
                 }else{
-                    image.onload = (e) => {
-                        const data = this._getBase64(e.target);
-                        this._set(mylist_id, url, data);
-                    };
-                    image.src = url;
+                    // image.onload = (e) => {
+                    //     const data = this._getBase64(e.target);
+                    //     this._set(mylist_id, url, data);
+                    // };
+                    // image.src = url;
                 }
+                return url;
             }
-            image.classList.add("mylist-grid-thumb", "mylist-img");
-            return image.outerHTML;
         }else{
-            return `<img src="${url}" class="mylist-grid-thumb mylist-img"/>`;
+            return url;
         }
     }
 
+    existsImage(mylist_id, url){
+        this.loadCache(mylist_id);
+        if(this._isImgData(url)){
+            return true;
+        }
+        if(this._has(mylist_id, url) === true){
+            return true;
+        }
+        return false;
+    }
     /**
      * 
      * @param {string} mylist_id 
-     * @param {HTMLImageElement} img 
+     * @param {string} url 
+     * @param {string} base64Data 
      */
-    setImage(mylist_id, img){
+    setImage(mylist_id, url, base64Data){
         this.loadCache(mylist_id);
 
-        const url = img.src;
         if(this._isImgData(url)){
             return;
         }
         if(this._has(mylist_id, url) === true){
             return;
         }
-
-        if(img.naturalWidth > 0 && img.naturalHeight > 0){
-            if(this._map.has(mylist_id) === false){
-                const cache_store = this._createCacheStore(mylist_id);
-                this._map.set(mylist_id, cache_store);
-            }
-            const data = this._getBase64(img);
-            this._set(mylist_id, url, data);
+        if(this._map.has(mylist_id) === false){
+            const cache_store = this._createCacheStore(mylist_id);
+            this._map.set(mylist_id, cache_store);
         }
+        this._set(mylist_id, url, base64Data);
     }
 
     save(){

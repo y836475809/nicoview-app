@@ -1,12 +1,15 @@
 import { MouseGesture } from "@lib/mouse-gesture.js";
 import { window_obs } from "@lib/my-observable.js";
 
-import Sidebar from '@renderer/common/sidebar.riot';
 import DownloadList from '@renderer/main/download-list.riot';
 import History from '@renderer/main/history.riot';
 import Setting from '@renderer/main/setting.riot';
 import Bookmark from '@renderer/main/bookmark.riot';
 import PlayStack from '@renderer/main/play-stack.riot';
+
+import LibraryContent from '@renderer/main/library-content.riot';
+import SearchContent from '@renderer/main/search-content.riot';
+import MyListContent from '@renderer/main/mylist-content.riot';
 
 /** @type {MyObservable} */
 const main_obs = window_obs;
@@ -26,19 +29,21 @@ const main_obs = window_obs;
  */
 
 /**
- * @type CounterComponent
+ * @type CounterComponent2
  */
 export default {
     /** @type {MouseGesture?} */
     mouse_gesture: null,
 
     components: {
-        'sidebar': Sidebar,
         'download-list': DownloadList,
         'history': History,
         'setting': Setting,
         'bookmark': Bookmark,
         'play-stack': PlayStack,
+        'library-content': LibraryContent,
+        'search-content': SearchContent, 
+        'mylist-content': MyListContent,
     },
 
     async onBeforeMount() {

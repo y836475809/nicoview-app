@@ -15,6 +15,7 @@
             padding: 0;
             background: #f4f4f4;
             list-style: none;
+            overflow-y: auto;
         }
 
         .listview-item {
@@ -26,51 +27,13 @@
             border-bottom: 1px solid lightgrey;
             overflow: hidden;
             user-select: none;
+            transition: height 0.3s ease;
         }
 
         .listview-item:hover {
             background-color: #6190cd6b;
         }
 
-        .listview-item.selected {
-            color: white;
-            background-color: #0f468d6b; 
-        }
-        .listview-item-hide { 
-            height: 0;
-            padding: 0 0 0 5px;
-            border-bottom: 0px;
-        } 
-        .listview-item-show {
-            height: var(--item-height);
-            padding: 5px 0 5px 5px;
-            border-bottom: 1px solid lightgrey;
-        }
-        .listview-item-hide-anime { 
-            height: 0;
-            transition: all var(--item-duration);
-        } 
-        .listview-item-show-anime {
-            height: var(--item-height);
-            transition: all var(--item-duration);
-        }
-
-        .listview-item-default-icon {
-            font-size: var(--icon-size);
-            pointer-events: none;
-        }
-        .listview-item-default-icon-color {
-            color: royalblue;
-        }
-        .listview-item-marked-icon-color {
-            color: red;
-        }
-
-        .title-wraper {
-            padding: 5px 0 5px 0;
-            width: calc(100% - var(--icon-size) * 2 - 5px);
-            height: 100%;
-        }
         .title {
             margin-left: 5px;
             margin-right: 5px;
@@ -97,103 +60,35 @@
             color: black;
         }
 
-        .listview-menu-container {
+        .item-body {
             width: 100%;
-            height: calc(100% - var(--input-height) - 5px);
-            overflow-x: hidden;
         }
-        
-        .listview-input {
-            border: solid 1px #ccc;
-            border-right-width: 0px !important;
-            border-radius: 2px;
-            height: var(--input-height);
-            width: calc(100% - var(--search-button-width));
-            margin-bottom: 5px;
-            padding: 2px;   
+        .active {
+            background-color: #e0f7fa;
+            font-weight: bold;
         }
-        .listview-input:focus {
-            outline: none;
-        }
- 
-        .search-button > i,
-        .clear-button > i {
-            font-size: 1.2em;
-            color: gray;
-        }
-        .search-button > i:hover,
-        .clear-button > i:hover {
-            color: black;
-        }
-        .search-button,
-        .clear-button {
-            border: 1px solid #ccc;
-            background-color: white;
-            height: var(--input-height);
-            cursor: pointer;      
-        }
-        .search-button {            
-            border-left-width: 0px !important;
-            border-right-width: 0px !important;
-            width: calc(var(--search-button-width) - 5px);
-        }
-        .clear-button {            
-            border-left-width: 0px !important;
-            width: var(--search-button-width);
-        }
-
-        .listview-item-ghost-class {
-            background-color: #C8EBFB;
-        }
-        
-        .dblclick > i {
-            transition-duration: 0.2s;
-        }
-        .dblclick:hover > i {
-            transform: scale(1.5);
-	        transition-duration: 0.2s;
+        .selected {
+            color: white;
+            background-color: #0f468d6b; 
         }
     </style>
     
-    <div style="display: flex;">
-        <input class="listview-input" placeholder="検索" onkeydown={onkeydownSearchInput}>
-        <div class="search-button center-hv" title="検索" onclick={onclickSearch}>
-            <i class="fas fa-search"></i>
-        </div>
-        <div class="clear-button center-hv" title="全て表示" onclick={onclickShowAll}>
-            <i class="fas fa-times-circle"></i>
-        </div>
-    </div>
-    <div class="listview-menu-container">
-        <ul class="listview-list {state.name}">
-            <li class="listview-item {item.state}" draggable="true" data-index={i} each={ (item, i) in state.items }
-                title={getTooltip(item)}>
-                <div class="dblclick center-hv" title="クリック動作"
-                    onclick={onclickItem.bind(this,item)} 
-                    ondblclick={ondblclickItem.bind(this,item)}
-                    onmouseup={onmouseUp.bind(this,item)}
-                    onmousedown={onmouseDown.bind(this,item)}>
-                    <i class={getIconClass(item)}></i>
-                </div>           
-                <div class="title-wraper center-v"
-                    onclick={onclickItemAsdblclick.bind(this,item)} 
-                    ondblclick={ondblclickItem.bind(this,item)}
-                    onmouseup={onmouseUp.bind(this,item)}
-                    onmousedown={onmouseDown.bind(this,item)}>
-                    <div class="title">
-                        {getTitle(item)}
-                    </div> 
-                </div>
-                <div class="delete-button center-hv" title="削除"
-                    onclick={onclickDelete.bind(this,i)}>
-                    <i class="fas fa-times"></i>
-                </div>
-            </li>
-        </ul>
-    </div>
+    <ul class="listview-list">
+        <li oncontextmenu={(e)=>showContextMenu(e, index)}
+            class={`listview-item ${ state.selectedIndex === index ? 'selected' : '' }`} 
+            each={ (item, index) in (state.items || []) } key={ item.id }>          
+            <div class="center-v item-body" onclick={ () => onItemClick(index) }>
+                <slot list-item-data={ item } />
+            </div>
+            <div class="delete-button center-hv" title="削除"
+                onclick={ () => onItemDelete(index) }>
+                <i class="fas fa-times"></i>
+            </div>
+        </li>
+    </ul>
 
     <script>
-        import logic from './listview.riot.js';
+        import logic from './listview.js';
         export default logic;
     </script>
 </listview>

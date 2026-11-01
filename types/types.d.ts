@@ -63,6 +63,7 @@ interface MyListItem {
     title: string;
     mylist_id: string;
     creator: string;
+    marked?: boolean;
 }
 
 // mylistの動画
@@ -124,6 +125,7 @@ interface MyListItem {
  */
 
 interface NicoSearchItem {
+    title: string;
     query: string;
     sort_name: string;
     sort_order: string;

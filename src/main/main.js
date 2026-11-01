@@ -12,7 +12,7 @@ import {
     selectFolder } from "@lib/util.js";
 import { registerLibraryHandlers } from "@main/ipc/libraryHandler.js";
 import { registerDialogHandlers } from "@main/ipc/dialogHandler.js";
-import { registerBookMarkHandlers, registerStackHandlers } from "@main/ipc/handler.js";
+import { registerBookMarkHandlers, registerStackHandlers, registerListViewHandlers } from "@main/ipc/handler.js";
 import { registerDownloadHandlers } from "@main/ipc/downloadHandler.js";
 import { registerHistoryHandlers } from "@main/ipc/historyHandler.js";
 import { registerMyListHandlers } from "@main/ipc/myListHandler.js";
@@ -204,6 +204,8 @@ app.on("ready", async ()=>{
     registerBookMarkHandlers(config, sendMain);
 
     registerStackHandlers(config, sendMain);
+
+    registerListViewHandlers();
 
     registerDialogHandlers();
 

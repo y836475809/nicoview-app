@@ -14,6 +14,10 @@ type DownloadCommand
 type PlayerCommand 
   = 'stack'|'bookMark'|'bookMarkTime'|'download'|'reload';
 
+type ListViewCommand
+  = 'itemMoveUp1'|'itemMoveUp5'|'itemMoveTop'|
+    'itemMoveDown1'|'itemMoveDown5'|'itemMoveBottom';
+
 type MainEvent = IpcMainInvokeEvent;
 
 type IpcChannels = {
@@ -63,7 +67,8 @@ type IpcChannels = {
   'mylist:getImageHtml': (event: MainEvent, mylistId: string, url: string) => Promise<string>;
   'mylist:loadImageCache': (event: MainEvent, mylistIds: string[], mylistId: string) => Promise<void>;
   'mylist:setImageIds': (event: MainEvent, mylistIds: string[]) => Promise<void>;
-  'mylist:setImage': (event: MainEvent, mylistId: string, imageElem: HTMLImageElement) => Promise<void>;
+  'mylist:setImage': (event: MainEvent, mylistId: string, url: string, base64Data: string) => Promise<void>;
+  'mylist:existsImage': (event: MainEvent, mylistId: string, url: string) => Promise<boolean>;
   
   'stack:getItems': (event: MainEvent) => Promise<StackItem[]>;
   'stack:saveItems': (event: MainEvent, items: StackItem[]) => Promise<void>;
@@ -82,6 +87,9 @@ type IpcChannels = {
 
   'player:showContextMenu': (event: MainEvent, videoId: string) => Promise<PlayerCommand|null>;
   'player:play': (event: MainEvent, videoId: string, online: boolean) => Promise<void>;
+
+  'listView:showContextMenu': (event: MainEvent) => Promise<ListViewCommand|null>;
+
 };
 
 type TailParameters<T> = T extends (event: IpcMainInvokeEvent, ...args: infer P) => any ? P : never;

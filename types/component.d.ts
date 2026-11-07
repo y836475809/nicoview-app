@@ -80,4 +80,38 @@ global {
         convertVideo(video_id: string): Promise<void>;
     }
     type LibraryViewComponent = Partial<LibraryViewCustom> & ThisType<LibraryViewCustom>;
+
+    // Grid
+    interface GridTableRow {
+        id: string;
+        index: number;
+        top: number;
+        data: GridTableItem;
+    }
+    interface GridTableProps {
+        columns: GridTableColumn[];
+        rows: GridTableItem[];
+        rowHeight: number;
+        viewportHeight: number;
+        bufferCount: number;
+        onContextMenu: (id: string) => void;
+    }
+    interface GridTableState {
+        totalHeight: number;
+        scrollTop: number;
+        columns: GridTableColumn[];
+        visibleRows: GridTableRow[];
+        selectedId: string|null;
+    }
+    type GridTableBase = import('riot').RiotComponent<GridTableProps, GridTableState>;
+    interface GridTablewCustom extends GridTableBase {
+        resizeObserver: ResizeObserver;
+        scrollAnimationFrame: number|null;
+        onItemClick: (id: string) => void;
+        onContextMenu: (event: Event, id: string) => void;
+        onScroll: (event: Event) => void;
+        updateVisibleRows: (props: GridTableProps, state: GridTableState, viewportHeight: number) => void;
+    }
+    type GridTablewComponent = Partial<GridTablewCustom> & ThisType<GridTablewCustom>;
+
 }

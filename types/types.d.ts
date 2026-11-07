@@ -604,3 +604,13 @@ type StoreMap = {
     'nico-search': NicoSearchItem;
     'stack': StackItem;
 }
+
+interface GridTableColumn {
+    key: string;
+    label: string;
+    width: number;
+}
+
+interface GridTableItem {
+    id: string;
+}

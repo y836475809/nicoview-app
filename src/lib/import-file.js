@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path  from 'path';
 import { NicoVideoData, 
-    getIDFromFilename, getCommonNameFromFilename } from "@lib/nico-data-file.js";
-import { toTimeSec } from "@lib/time-format.js";
+    getIDFromFilename, getCommonNameFromFilename } from "#lib/nico-data-file.js";
+import { toTimeSec } from "#lib/time-format.js";
 
 export class ImportFile {
     constructor(video_filepath){

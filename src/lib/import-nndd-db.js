@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path  from 'path';
 import initSqlJs from 'sql.js';
-import { getCommonNameFromFilename } from "@lib/nico-data-file.js";
+import { getCommonNameFromFilename } from "#lib/nico-data-file.js";
 
 export class DBConverter {
     /**

@@ -9,16 +9,11 @@
       "checkJs": true,
       "skipLibCheck": true,
       "strictNullChecks": true,
-      "paths": {
-        "@/*": ["./*"],
-        "@main/*": ["./src/main/*"],
-        "@lib/*": ["./src/lib/*"],
-        "@renderer/*": ["./src/renderer/src/*"],
-      }
     },
     "include": [
       "src/**/*",
-      "types/**/*.d.ts"
+      "types/**/*.d.ts",
+      "__tests__/*.test.js",
     ],
     "exclude": [ 
       "node_modules", 

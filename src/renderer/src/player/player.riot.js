@@ -1,9 +1,9 @@
-import { MyObservable, window_obs } from "@lib/my-observable.js";
+import { MyObservable, window_obs } from "#lib/my-observable.js";
 
-import PlayerTags from '@renderer/player/player-tags.riot';
-import PlayerVideo from '@renderer/player/player-video.riot';
-import OpenVideoForm from '@renderer/player/open-video-form.riot';
-import PlayerControls from '@renderer/player/player-controls.riot';
+import PlayerTags from '#renderer/player/player-tags.riot';
+import PlayerVideo from '#renderer/player/player-video.riot';
+import OpenVideoForm from '#renderer/player/open-video-form.riot';
+import PlayerControls from '#renderer/player/player-controls.riot';
 
 /** @type {MyObservable} */
 const player_obs = window_obs;

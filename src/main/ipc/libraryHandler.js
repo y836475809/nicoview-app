@@ -1,15 +1,15 @@
 import { ipcMain, clipboard, shell } from 'electron';
 import fs from "fs";
-import { getNicoDataFilePaths } from "@lib/nico-data-file.js";
-import { ConvertMP4 } from "@lib/video-converter.js";
-import { NicoVideoData, getPlayDataFromLibrary } from "@lib/nico-data-file.js";
-import { Store } from "@lib/store.js";
-import { popupContextMenu } from "@main/util.js";
+import { getNicoDataFilePaths } from "#lib/nico-data-file.js";
+import { ConvertMP4 } from "#lib/video-converter.js";
+import { NicoVideoData, getPlayDataFromLibrary } from "#lib/nico-data-file.js";
+import { Store } from "#lib/store.js";
+import { popupContextMenu } from "#main/util.js";
 
 /**
  * 
- * @param {import('@lib/library.js').Library} library 
- * @param {import('@lib/config.js').Config} config 
+ * @param {import('#lib/library.js').Library} library 
+ * @param {import('#lib/config.js').Config} config 
  * @param {MySend} sendMain 
  */
 export function registerLibraryHandlers(library, config, sendMain){

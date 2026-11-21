@@ -1,4 +1,4 @@
-import { window_obs } from "@lib/my-observable.js";
+import { window_obs } from "#lib/my-observable.js";
 
 /** @type {MyObservable} */
 const player_obs = window_obs;

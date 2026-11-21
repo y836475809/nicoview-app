@@ -1,6 +1,6 @@
 import fs from 'fs';
 const fsPromises = fs.promises;
-import * as NicoDataParser from "@lib/nico-data-parser.js";
+import * as NicoDataParser from "#lib/nico-data-parser.js";
 
 export class XMLDataConverter {
     async convertThumbInfo(nico_xml, nico_json){

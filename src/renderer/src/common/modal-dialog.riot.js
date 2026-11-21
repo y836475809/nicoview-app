@@ -1,5 +1,5 @@
 /**
- * @typedef {import('@/types/events.js').DialogEmitter} DialogEmitter 
+ * @typedef {import('#types/events.js').DialogEmitter} DialogEmitter 
  * @typedef {import('riot').RiotComponent<{ emitter: DialogEmitter}, { showok:boolean, showcancel:boolean, message:string }>} Base
  * @typedef {{ 
  *  onClickOK(): void

@@ -1,11 +1,11 @@
 import { ipcMain } from 'electron';
 import path from "path";
-import { Store } from "@lib/store.js";
+import { Store } from "#lib/store.js";
 import { NicoMylist, NicoMylistStore, NicoMylistImageCache } 
-    from "@lib/nico-mylist.js";
+    from "#lib/nico-mylist.js";
 
 /**
- * @param {import('@lib/config.js').Config} config 
+ * @param {import('#lib/config.js').Config} config 
  * @param {MySend} sendMain 
  */
 export function registerMyListHandlers(config, sendMain){

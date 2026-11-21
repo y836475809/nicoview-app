@@ -1,5 +1,5 @@
-import { toTimeString } from "@lib/time-format.js";
-import { window_obs } from "@lib/my-observable.js";
+import { toTimeString } from "#lib/time-format.js";
+import { window_obs } from "#lib/my-observable.js";
 
 
 /** @type {MyObservable} */

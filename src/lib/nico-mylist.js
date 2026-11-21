@@ -1,10 +1,10 @@
 import * as cheerio from 'cheerio';
 import fs from 'fs';
 import path  from 'path';
-import { fetchGet } from "@lib/nico-fetch.js";
-import { NICO_URL } from "@lib/nico-url.js";
-import { CacheStore } from "@lib/cache-store.js";
-import { logger } from "@lib/logger.js";
+import { fetchGet } from "#lib/nico-fetch.js";
+import { NICO_URL } from "#lib/nico-url.js";
+import { CacheStore } from "#lib/cache-store.js";
+import { logger } from "#lib/logger.js";
 
 export class NicoMylist {
     constructor(){

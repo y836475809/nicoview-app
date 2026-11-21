@@ -1,5 +1,5 @@
-import { FlowComment } from "@lib/flow-comment.js";
-import { FixedComment } from "@lib/fixed-comment.js";
+import { FlowComment } from "#lib/flow-comment.js";
+import { FixedComment } from "#lib/fixed-comment.js";
 
 export class NicoScript {
     constructor(){

@@ -1,23 +1,23 @@
-import { session, dialog, app, BrowserWindow, ipcMain, protocol } from "electron";
+import { session, dialog, app, BrowserWindow, ipcMain, protocol, clipboard } from "electron";
 import fs from "fs";
 import path from "path";
-import * as NicoLogin from "@lib/nico-login.js";
-import { Config } from "@lib/config.js";
-import { Library } from "@lib/library.js";
-import { importNNDDDB } from "@lib/import-nndd-db.js";
-import { logger } from "@lib/logger.js";
+import * as NicoLogin from "#lib/nico-login.js";
+import { Config } from "#lib/config.js";
+import { Library } from "#lib/library.js";
+import { importNNDDDB } from "#lib/import-nndd-db.js";
+import { logger } from "#lib/logger.js";
 import { 
     UserIconCache,
     setLogLevel,
-    selectFolder } from "@lib/util.js";
-import { registerLibraryHandlers } from "@main/ipc/libraryHandler.js";
-import { registerDialogHandlers } from "@main/ipc/dialogHandler.js";
-import { registerBookMarkHandlers, registerStackHandlers, registerListViewHandlers } from "@main/ipc/handler.js";
-import { registerDownloadHandlers } from "@main/ipc/downloadHandler.js";
-import { registerHistoryHandlers } from "@main/ipc/historyHandler.js";
-import { registerMyListHandlers } from "@main/ipc/myListHandler.js";
-import { registerPlayerHandlers } from "@main/ipc/playerHandler.js";
-import { createMainWindow, getWindow, getWindowState } from "@main/window.js";
+    selectFolder } from "#lib/util.js";
+import { registerLibraryHandlers } from "#main/ipc/libraryHandler.js";
+import { registerDialogHandlers } from "#main/ipc/dialogHandler.js";
+import { registerBookMarkHandlers, registerStackHandlers, registerListViewHandlers } from "#main/ipc/handler.js";
+import { registerDownloadHandlers } from "#main/ipc/downloadHandler.js";
+import { registerHistoryHandlers } from "#main/ipc/historyHandler.js";
+import { registerMyListHandlers } from "#main/ipc/myListHandler.js";
+import { registerPlayerHandlers } from "#main/ipc/playerHandler.js";
+import { createMainWindow, getWindow, getWindowState } from "#main/window.js";
 
 setupDev();
 
@@ -29,7 +29,8 @@ protocol.registerSchemesAsPrivileged([{
         supportFetchAPI: true,
         bypassCSP: true,
         stream: true,
-        corsEnabled: true
+        corsEnabled: true,
+        allowServiceWorkers: true,
     } 
 }]);
 
@@ -209,7 +210,11 @@ app.on("ready", async ()=>{
 
     registerDialogHandlers();
 
-    registerPlayerHandlers(config, sendPlayer)
+    registerPlayerHandlers(config, sendPlayer);
+
+    myIpcMain.handle('clipboardCopy', async (event, text) => {
+        await clipboard.writeText(text);
+    });
 
     // const app_msg_list = [
     //     { name:"search-tag", focus:true },

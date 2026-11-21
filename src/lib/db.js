@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path  from 'path';
-import { deepCopy } from "@lib/deepcopy.js";
-import { logger } from "@lib/logger.js";
+import { deepCopy } from "#lib/deepcopy.js";
+import { logger } from "#lib/logger.js";
 
 export class MapDB {
     constructor({ filename = "./db.json", autonum = 10, use_log = true } = {}) {

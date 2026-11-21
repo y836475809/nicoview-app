@@ -1,5 +1,5 @@
-import { NICO_URL } from "@lib/nico-url.js";
-import { fetchGet } from "@lib/nico-fetch.js";
+import { NICO_URL } from "#lib/nico-url.js";
+import { fetchGet } from "#lib/nico-fetch.js";
 
 const search_max_offset = 100000;
 const search_max_limit = 100;

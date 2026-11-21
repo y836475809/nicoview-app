@@ -2,8 +2,8 @@ import { ipcMain, dialog } from 'electron';
 import fs from 'fs';
 import path  from 'path';
 import url from 'url';
-import { logger } from "@lib/logger.js";
-import { CacheStore } from "@lib/cache-store.js";
+import { logger } from "#lib/logger.js";
+import { CacheStore } from "#lib/cache-store.js";
 
 export const setLogLevel = (level) => {
     process.env.LOG_LEVEL = level;

@@ -1,9 +1,9 @@
 import * as cheerio from 'cheerio';
-import { fetchGet, fetchPost } from "@lib/nico-fetch.js";
-import { getWatchURL } from "@lib/nico-url.js";
-import { getQuality } from "@lib/nico-hls-request.js";
-import { fetchContentUrl } from "@lib/nico-fetch.js";
-import * as NicoDataParser from "@lib/nico-data-parser.js";
+import { fetchGet, fetchPost } from "#lib/nico-fetch.js";
+import { getWatchURL } from "#lib/nico-url.js";
+import { getQuality } from "#lib/nico-hls-request.js";
+import { fetchContentUrl } from "#lib/nico-fetch.js";
+import * as NicoDataParser from "#lib/nico-data-parser.js";
 
 /**
  * コメント(json)を古いフォーマットに変換する

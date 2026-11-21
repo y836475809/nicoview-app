@@ -1,4 +1,4 @@
-import { NICO_URL } from "@lib/nico-url.js";
+import { NICO_URL } from "#lib/nico-url.js";
 
 /**
  * 

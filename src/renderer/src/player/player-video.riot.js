@@ -1,18 +1,18 @@
 import mitt from 'mitt';
 import Hls from "hls.js";
-import { NicoCommentTimeLine, NicoScript } from "@lib/nico-comment-timeline.js";
-import { window_obs } from "@lib/my-observable.js";
-import { logger } from "@lib/logger.js";
-import * as NicoHls from "@lib/nico-hls-request.js";
+import { NicoCommentTimeLine, NicoScript } from "#lib/nico-comment-timeline.js";
+import { window_obs } from "#lib/my-observable.js";
+import { logger } from "#lib/logger.js";
+import * as NicoHls from "#lib/nico-hls-request.js";
 
-import ModalDialog from '@renderer/common/modal-dialog.riot';
+import ModalDialog from '#renderer/common/modal-dialog.riot';
 
 /** @type {MyObservable} */
 const player_obs = window_obs;
 
 export default {
     state:{
-        /** @type {import('@/types/events.js').DialogEmitter} */
+        /** @type {import('#types/events.js').DialogEmitter} */
         dialogEmitter: mitt()
     },
 

@@ -1,6 +1,6 @@
-import * as time_format from "@lib/time-format.js";
+import * as time_format from "#lib/time-format.js";
 
-import Listview from '@renderer/common/listview.riot';
+import Listview from '#renderer/common/listview.riot';
 
 
 export default {

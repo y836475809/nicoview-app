@@ -1,15 +1,15 @@
 import mitt from 'mitt';
-import { MakeNicoSearchUrl, NicoSearch } from "@lib/nico-search.js";
-import { logger } from "@lib/logger.js";
-import * as TimeFormat from "@lib/time-format.js";
-import { setGridTableConfig } from '@renderer/common/util.js';
-import emitter from '@renderer/main/events.js';
+import { MakeNicoSearchUrl, NicoSearch } from "#lib/nico-search.js";
+import { logger } from "#lib/logger.js";
+import * as TimeFormat from "#lib/time-format.js";
+import { setGridTableConfig } from '#renderer/common/util.js';
+import emitter from '#renderer/main/events.js';
 
-import VirtualGridTable from '@renderer/common/virtual-grid-table.riot';
-import Listview from '@renderer/common/listview.riot';
-import ModalDialog from '@renderer/common/modal-dialog.riot';
+import VirtualGridTable from '#renderer/common/virtual-grid-table.riot';
+import Listview from '#renderer/common/listview.riot';
+import ModalDialog from '#renderer/common/modal-dialog.riot';
 
-import { getListViewLogic, getGardTableLogic } from '@renderer/common/logic.js';
+import { getListViewLogic, getGardTableLogic } from '#renderer/common/logic.js';
 const listViewLogic = getListViewLogic();
 const gridTableLogic = getGardTableLogic();
 

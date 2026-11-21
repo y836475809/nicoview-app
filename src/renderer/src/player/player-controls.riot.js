@@ -1,7 +1,7 @@
-import { window_obs } from "@lib/my-observable.js";
+import { window_obs } from "#lib/my-observable.js";
 
-import PlayerSeek from '@renderer/player/player-seek.riot';
-import Playervolume from '@renderer/player/player-volume.riot';
+import PlayerSeek from '#renderer/player/player-seek.riot';
+import Playervolume from '#renderer/player/player-volume.riot';
 
 /** @type {MyObservable} */
 const player_obs = window_obs;

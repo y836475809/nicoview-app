@@ -1,7 +1,7 @@
 import mitt from 'mitt';
-import { window_obs } from "@lib/my-observable.js";
+import { window_obs } from "#lib/my-observable.js";
 
-import ModalDialog from '@renderer/common/modal-dialog.riot';
+import ModalDialog from '#renderer/common/modal-dialog.riot';
 
 /** @type {MyObservable} */
 const main_obs = window_obs;
@@ -10,7 +10,7 @@ export default {
     state: {
         /** @type {{name:string, title:string}[]} */
         import_items:[],
-        /** @type {import('@/types/events.js').DialogEmitter} */
+        /** @type {import('#types/events.js').DialogEmitter} */
         dialogEmitter: mitt()
     },
 

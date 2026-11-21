@@ -1,7 +1,7 @@
-import * as NicoURL from "@lib/nico-url.js";
-import { toTimeSec } from "@lib/time-format.js";
-import { window_obs } from "@lib/my-observable.js";
-import { logger } from "@lib/logger.js";
+import * as NicoURL from "#lib/nico-url.js";
+import { toTimeSec } from "#lib/time-format.js";
+import { window_obs } from "#lib/my-observable.js";
+import { logger } from "#lib/logger.js";
 
 /** @type {MyObservable} */ 
 const player_obs = window_obs;

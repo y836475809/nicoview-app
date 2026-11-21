@@ -1,8 +1,8 @@
-import { MyObservable } from "@lib/my-observable.js";
-import { ImgElementCache } from "@renderer/common/nico-grid-img-cache.js";
-import { getFormatter } from "@renderer/common/nico-grid-formatter.js";
+import { MyObservable } from "#lib/my-observable.js";
+import { ImgElementCache } from "#renderer/common/nico-grid-img-cache.js";
+import { getFormatter } from "#renderer/common/nico-grid-formatter.js";
 
-import NicoGridHeader from '@renderer/common/nico-grid-header.riot';
+import NicoGridHeader from '#renderer/common/nico-grid-header.riot';
 
 const debounce = (fn, interval) => {
     let timer;

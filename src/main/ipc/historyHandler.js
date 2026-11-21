@@ -1,9 +1,9 @@
 import { ipcMain } from 'electron';
-import { Store } from "@lib/store.js";
-import { History } from "@lib/history.js";
+import { Store } from "#lib/store.js";
+import { History } from "#lib/history.js";
 
 /**
- * @param {import('@lib/config.js').Config} config 
+ * @param {import('#lib/config.js').Config} config 
  * @param {MySend} sendMain 
  */
 export async function registerHistoryHandlers(config, sendMain){

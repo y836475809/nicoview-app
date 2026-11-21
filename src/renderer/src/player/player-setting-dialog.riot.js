@@ -1,8 +1,8 @@
-import { window_obs } from "@lib/my-observable.js";
+import { window_obs } from "#lib/my-observable.js";
 
-import SettingNgComment from '@renderer/player/setting-ng-comment.riot';
-import SettingDisplayComment from '@renderer/player/setting-display-comment.riot';
-import SettingPlayerContextmenu from '@renderer/player/setting-player-contextmenu.riot';
+import SettingNgComment from '#renderer/player/setting-ng-comment.riot';
+import SettingDisplayComment from '#renderer/player/setting-display-comment.riot';
+import SettingPlayerContextmenu from '#renderer/player/setting-player-contextmenu.riot';
 
 /** @type {MyObservable} */
 const player_obs = window_obs;

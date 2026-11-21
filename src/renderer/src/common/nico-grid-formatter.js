@@ -1,5 +1,5 @@
 // const time_format = require("../../lib/time-format");
-import * as time_format from "@lib/time-format.js";
+import * as time_format from "#lib/time-format.js";
 // eslint-disable-next-line no-unused-vars
 export const buttonFormatter = (opts, id, value, data) => {
     if(!data.video_id){

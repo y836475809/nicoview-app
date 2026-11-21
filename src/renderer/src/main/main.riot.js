@@ -1,15 +1,15 @@
-import { MouseGesture } from "@lib/mouse-gesture.js";
-import { window_obs } from "@lib/my-observable.js";
-import emitter from '@renderer/main/events.js';
-import DownloadList from '@renderer/main/download-list.riot';
-import History from '@renderer/main/history.riot';
-import Setting from '@renderer/main/setting.riot';
-import Bookmark from '@renderer/main/bookmark.riot';
-import PlayStack from '@renderer/main/play-stack.riot';
+import { MouseGesture } from "#lib/mouse-gesture.js";
+import { window_obs } from "#lib/my-observable.js";
+import emitter from '#renderer/main/events.js';
+import DownloadList from '#renderer/main/download-list.riot';
+import History from '#renderer/main/history.riot';
+import Setting from '#renderer/main/setting.riot';
+import Bookmark from '#renderer/main/bookmark.riot';
+import PlayStack from '#renderer/main/play-stack.riot';
 
-import LibraryContent from '@renderer/main/library-content.riot';
-import SearchContent from '@renderer/main/search-content.riot';
-import MyListContent from '@renderer/main/mylist-content.riot';
+import LibraryContent from '#renderer/main/library-content.riot';
+import SearchContent from '#renderer/main/search-content.riot';
+import MyListContent from '#renderer/main/mylist-content.riot';
 
 /** @type {MyObservable} */
 const main_obs = window_obs;

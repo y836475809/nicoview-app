@@ -1,5 +1,5 @@
 import path  from 'path';
-import { LibraryDB } from "@lib/db.js";
+import { LibraryDB } from "#lib/db.js";
 
 export class Library {
     constructor(){

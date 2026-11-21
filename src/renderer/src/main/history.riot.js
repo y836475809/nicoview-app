@@ -1,7 +1,7 @@
-import { logger } from "@lib/logger.js";
-import VirtualGridTable from '@renderer/common/virtual-grid-table.riot';
+import { logger } from "#lib/logger.js";
+import VirtualGridTable from '#renderer/common/virtual-grid-table.riot';
 
-import { getGardTableLogic } from '@renderer/common/logic.js';
+import { getGardTableLogic } from '#renderer/common/logic.js';
 const gridTableLogic = getGardTableLogic();
 
 /** @type {HistoryViewComponent} */

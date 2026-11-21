@@ -1,8 +1,8 @@
-import {mountNicoGrid} from "@renderer/common/nico-grid-mount.js";
-import { MyObservable, window_obs } from "@lib/my-observable.js";
-import { NGType } from "@lib/comment-filter.js";
+import {mountNicoGrid} from "#renderer/common/nico-grid-mount.js";
+import { MyObservable, window_obs } from "#lib/my-observable.js";
+import { NGType } from "#lib/comment-filter.js";
 
-import NicoGrid from '@renderer/common/nico-grid.riot';
+import NicoGrid from '#renderer/common/nico-grid.riot';
 
 /** @type {MyObservable} */
 const player_obs = window_obs;

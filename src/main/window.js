@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain, shell, Menu } from "electron";
 import path from "path";
-import * as NicoLogin from "@lib/nico-login.js";
+import * as NicoLogin from "#lib/nico-login.js";
 
 /** @type {BrowserWindow?} */
 let mainWin = null;
@@ -14,7 +14,7 @@ let playerId = null;
 
 /**
  * 
- * @param {import('@lib/config.js').Config} config 
+ * @param {import('#lib/config.js').Config} config 
  * @returns {BrowserWindow}
  */
 export function createMainWindow(config) {
@@ -96,7 +96,7 @@ export function createMainWindow(config) {
 
 /**
  * 
- * @param {import('@lib/config.js').Config} config 
+ * @param {import('#lib/config.js').Config} config 
  * @returns {Promise<BrowserWindow>}
  */
 export async function createPlayerWindow(config) {

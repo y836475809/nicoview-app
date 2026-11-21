@@ -1,9 +1,9 @@
 import { ipcMain, clipboard } from 'electron';
-import { createPlayerWindow, getWindow, getWindowState } from '@main/window.js';
-import { popupContextMenu } from "@main/util.js";
+import { createPlayerWindow, getWindow, getWindowState } from '#main/window.js';
+import { popupContextMenu } from "#main/util.js";
 
 /**
- * @param {import('@lib/config.js').Config} config 
+ * @param {import('#lib/config.js').Config} config 
  * @param {MySend} sendPlayer 
  */
 export function registerPlayerHandlers(config, sendPlayer){

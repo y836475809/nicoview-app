@@ -1,14 +1,14 @@
 import mitt from 'mitt';
-import { NicoPlayData } from "@lib/niconico.js";
-import { CommentFilter } from "@lib/comment-filter.js";
-import { toTimeSec } from "@lib/time-format.js";
-import { window_obs } from "@lib/my-observable.js";
-import { logger } from "@lib/logger.js";
+import { NicoPlayData } from "#lib/niconico.js";
+import { CommentFilter } from "#lib/comment-filter.js";
+import { toTimeSec } from "#lib/time-format.js";
+import { window_obs } from "#lib/my-observable.js";
+import { logger } from "#lib/logger.js";
 
-import Player from '@renderer/player/player.riot';
-import PlayerInfo from '@renderer/player/player-info.riot';
-import PlayerSettingDialog from '@renderer/player/player-setting-dialog.riot';
-import ModalDialog from '@renderer/common/modal-dialog.riot';
+import Player from '#renderer/player/player.riot';
+import PlayerInfo from '#renderer/player/player-info.riot';
+import PlayerSettingDialog from '#renderer/player/player-setting-dialog.riot';
+import ModalDialog from '#renderer/common/modal-dialog.riot';
 
 /** @type {MyObservable} */
 const player_obs = window_obs;
@@ -24,7 +24,7 @@ const play_msg_map = new Map([
 
 export default {
     state:{
-        /** @type {import('@/types/events.js').DialogEmitter} */
+        /** @type {import('#types/events.js').DialogEmitter} */
         dialogEmitter: mitt()
     },
 

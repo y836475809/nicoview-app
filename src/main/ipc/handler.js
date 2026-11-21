@@ -1,13 +1,13 @@
 import { ipcMain} from 'electron';
-import { Store } from "@lib/store.js";
-import { popupContextMenu } from "@main/util.js";
+import { Store } from "#lib/store.js";
+import { popupContextMenu } from "#main/util.js";
 
 /** @type {MyIpcMain} */
 const myIpcMain = ipcMain;
 
 /**
  * 
- * @param {import('@lib/config.js').Config} config 
+ * @param {import('#lib/config.js').Config} config 
  * @param {MySend} sendMain 
  */
 export function registerBookMarkHandlers(config, sendMain){
@@ -36,7 +36,7 @@ export function registerBookMarkHandlers(config, sendMain){
 
 /**
  * 
- * @param {import('@lib/config.js').Config} config 
+ * @param {import('#lib/config.js').Config} config 
  * @param {MySend} sendMain 
  */
 export function registerStackHandlers(config, sendMain){

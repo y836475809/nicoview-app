@@ -1,12 +1,12 @@
 import mitt from 'mitt';
-import { infoFormatter, wrapFormatter } from "@renderer/common/nico-grid-formatter.js";
-import { mountNicoGrid } from "@renderer/common/nico-grid-mount.js";
-import { MyObservable, window_obs } from "@lib/my-observable.js";
-import { logger } from "@lib/logger.js";
+import { infoFormatter, wrapFormatter } from "#renderer/common/nico-grid-formatter.js";
+import { mountNicoGrid } from "#renderer/common/nico-grid-mount.js";
+import { MyObservable, window_obs } from "#lib/my-observable.js";
+import { logger } from "#lib/logger.js";
 
-import Listview from '@renderer/common/listview.riot';
-import NicoGrid from '@renderer/common/nico-grid.riot';
-import ModalDialog from '@renderer/common/modal-dialog.riot';
+import Listview from '#renderer/common/listview.riot';
+import NicoGrid from '#renderer/common/nico-grid.riot';
+import ModalDialog from '#renderer/common/modal-dialog.riot';
 
 const needConvertVideo = (value) => {
     let video_type = "";
@@ -29,7 +29,7 @@ const nico_grid_name = "mylist-nico-grid";
 export default {
     state:{
         mylist_description:"",
-        /** @type {import('@/types/events.js').DialogEmitter} */
+        /** @type {import('#types/events.js').DialogEmitter} */
         dialogEmitter: mitt(),
         parentItems:[]
     },

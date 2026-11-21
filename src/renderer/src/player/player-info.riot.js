@@ -1,11 +1,11 @@
-import { mountNicoGrid } from "@renderer/common/nico-grid-mount.js";
-import * as time_format from "@lib/time-format.js";
-import { SyncCommentScroll } from "@lib/sync-comment-scroll.js";
-import { MyObservable, window_obs } from "@lib/my-observable.js";
-import { logger } from "@lib/logger.js";
+import { mountNicoGrid } from "#renderer/common/nico-grid-mount.js";
+import * as time_format from "#lib/time-format.js";
+import { SyncCommentScroll } from "#lib/sync-comment-scroll.js";
+import { MyObservable, window_obs } from "#lib/my-observable.js";
+import { logger } from "#lib/logger.js";
 
-import NicoGrid from '@renderer/common/nico-grid.riot';
-import PlayerUser from '@renderer/player/player-user.riot';
+import NicoGrid from '#renderer/common/nico-grid.riot';
+import PlayerUser from '#renderer/player/player-user.riot';
 
 /** @type {MyObservable} */
 const player_obs = window_obs;

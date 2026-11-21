@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path  from 'path';
-import * as NicoDataParser from "@lib/nico-data-parser.js";
+import * as NicoDataParser from "#lib/nico-data-parser.js";
 
 export class NicoDataFile {
     /**

@@ -1,13 +1,13 @@
 import mitt from 'mitt';
-import {logger} from "@lib/logger.js";
-import * as TimeFormat from "@lib/time-format.js";
-import { setGridTableConfig } from '@renderer/common/util.js';
+import {logger} from "#lib/logger.js";
+import * as TimeFormat from "#lib/time-format.js";
+import { setGridTableConfig } from '#renderer/common/util.js';
 
-import VirtualGridTable from '@renderer/common/virtual-grid-table.riot';
-import Listview from '@renderer/common/listview.riot';
-import ModalDialog from '@renderer/common/modal-dialog.riot';
+import VirtualGridTable from '#renderer/common/virtual-grid-table.riot';
+import Listview from '#renderer/common/listview.riot';
+import ModalDialog from '#renderer/common/modal-dialog.riot';
 
-import { getListViewLogic, getGardTableLogic } from '@renderer/common/logic.js';
+import { getListViewLogic, getGardTableLogic } from '#renderer/common/logic.js';
 const listViewLogic = getListViewLogic();
 const gridTableLogic = getGardTableLogic();
 
@@ -23,7 +23,7 @@ export default {
         num_filtered_items:0,
         num_items:0,
         searchIconActive: false,
-        /** @type {import('@/types/events.js').DialogEmitter} */
+        /** @type {import('#types/events.js').DialogEmitter} */
         dialogEmitter: mitt(),
     },
 

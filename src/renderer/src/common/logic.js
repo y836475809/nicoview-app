@@ -1,4 +1,4 @@
-import * as TimeFormat from "@lib/time-format.js";
+import * as TimeFormat from "#lib/time-format.js";
 
 /**
  * 

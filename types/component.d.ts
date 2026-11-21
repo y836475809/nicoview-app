@@ -1,4 +1,4 @@
-import { NicoSearch } from '@/src/lib/nico-search.js';
+import { NicoSearch } from '#lib/nico-search.js';
 import { DialogEmitter } from './events.js';
 
 declare module 'riot' {

@@ -125,18 +125,11 @@
             color: black;
         }
 
-        pagination {
-            margin: 0 0 5px 0;
-        }
-
         .search-grid-container {
             width: 100%;
             height: calc(100% - 80px); 
         }
 
-        .label-tag {
-            background-color: lightpink
-        }
         .parent-container {
             display: flex;
 
@@ -156,6 +149,58 @@
             width: calc(100% - 250px);
             height: 100%;
         }
+
+        .nico-grid-wrap-cell {
+            display:flex; 
+            flex-wrap: wrap;
+            align-items: flex-start !important;
+            white-space: normal;
+            overflow-wrap: break-word;
+            overflow: hidden;
+        }
+
+        .nico-grid-tag-content {
+            display: inline-block;
+            border-radius: 2px;
+            padding: 3px 10px 3px 10px;
+            margin-right: 5px;        
+            margin-bottom: 5px;
+            background-color: lightpink;
+        }
+
+        .virtual-grid-container {
+            width: 100%;
+            height: calc(100% - 80px);
+        }
+        .sample-img {
+            width: 180px;
+            height: 135px; 
+        }
+        
+        .searchParamSelect {
+            height: 30px;
+            margin-left: 3px;
+            margin-right: 3px; 
+        }
+
+        .navi {
+            width: 30px;
+            height: 30px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .navi > i {
+            color: gray;
+        }
+        .navi > i:hover {
+            color: black;
+        }
+        .searchPageInput {
+            width: 70px;
+            height: 25px;
+            margin-right: 5px;
+            text-align: center;
+        }
     </style>
 
     <div class="parent-container">
@@ -169,15 +214,30 @@
     <div style="display: flex;">
         <div class="selected-container center-v">
             <div>検索条件</div>
-            <div class="cond-sort title center-v" onclick="{onclickToggleMenu}">
-                {state.sort_title}
-            </div>
-            <div class="title center-v" onclick="{onclickToggleMenu}">
-                {state.search_target_title}
-            </div>
+            <select class="searchParamSelect" 
+                onchange={ (e) => onChangeSearchSortKind(e.target.value) }>
+                <option each={ item in nicoSearchSelects.sortKinds } 
+                    value={ item.value } selected={ item.value === state.searchParams.sortKind }>
+                    { item.label }
+                </option>
+            </select>
+            <select class="searchParamSelect" 
+                onchange={ (e) => onChangeSearchSortOrder(e.target.value) }>
+                <option each={ item in nicoSearchSelects.sortOrders } 
+                    value={ item.value } selected={ item.value === state.searchParams.sortOrder }>
+                    { item.label }
+                </option>
+            </select>
+            <select class="searchParamSelect" 
+                onchange={ (e) => onChangeSearchTarget(e.target.value) }>
+                <option each={ item in nicoSearchSelects.targets } 
+                    value={ item.value } selected={ item.value === state.searchParams.target }>
+                    { item.label }
+                </option>
+            </select>
         </div>
         <div class="input-container center-v">
-            <input placeholder="検索" onkeydown={onkeydownInput}>
+            <input class="searchQuery" placeholder="検索" onkeydown={onkeydownInput}>
             <div class="search-button center-hv" title="検索" onclick={onclickSearch}>
                 <i class="fas fa-search"></i>
             </div>
@@ -186,36 +246,95 @@
             </div>
         </div> 
     </div>
-    <div class="cond-menu-container1 cond-menu-container-non">
-        <div class="cond-menu-container2">
-            <div class="cond-menu-list">
-                <div class="title">並び替え</div>
-                <div class="item" each={index in [0,1,2]} 
-                    onclick={onchangeSort.bind(this,sort_items[index])}>
-                    {sort_items[index].title}
-                </div>
-                <div class="sc-separator" >&nbsp;</div>
-                <div class="item" each={index in [3,4,5]} 
-                    onclick={onchangeSort.bind(this,sort_items[index])}>
-                    {sort_items[index].title}
-                </div>
-            </div>
-            <div class="cond-menu-list">
-                <div class="title">種類</div>
-                <div class="item" each={(item, i) in search_target_items} 
-                    onclick={onchangeTarget.bind(this,item)}>
-                    {item.title}
-                </div>
-            </div>
-            <div class="close-btn" title="閉じる" onclick={onclickToggleMenu}>
-                <i class="fas fa-times"></i>
+    <!-- pagination -->
+    <div style="display:flex;">
+        <div class="navi center-hv" onclick={() => onMovePage(-1)}>
+            <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="page-container center-hv" >
+            <div class="label page center-hv">
+                <input onchange={(e) => onChangePageInput(e)} class="searchPageInput" type="number" id="numInput" min=1 
+                    value={state.pagination.currentPageNum} /> / {state.pagination.totalPageNum}
             </div>
         </div>
+        <div class="navi center-hv" onclick={() => onMovePage(1)}>
+            <i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="label center-hv">
+            ヒット件数: {state.pagination.searchHitNum.toLocaleString()}
+        </div>
     </div>
-    <pagination obs={pagination_obs}></pagination>
-    <div class="search-grid-container">
-        <nico-grid if={state.gridData} ...{state.gridData}></nico-grid>
-    </div>
+    
+    <template if={ state.columns.length > 0 }>
+        <div class="virtual-grid-container">
+            <virtual-grid-table
+            on-context-menu={ onGridContextMenu }
+            rows={ state.tableRows }
+            columns={ state.columns }
+            row-height={ 150 }
+            buffer-count={ 5 }
+            scroll-pos-reset={ true }>
+            <template slot="cell">
+                <template if={ state.dummyId !== row.id }>
+                <template if={ column.key === "thumbImg" }>
+                    <img src={ getGridItem(row.id).thumbnailUrl } class="sample-img"/>
+                </template>
+                <template if={ column.key === "title" }>
+                    { getGridItem(row.id).title }
+                </template>
+                <template if={ column.key === "command" }>
+                    <div style="display:flex; flex-wrap: wrap;">
+                        <button each={ cmd in [
+                            {action: "play", title:"再生", icon:"fas fa-play"},
+                            {action: "playOnline", title:"オンラインで再生", icon:"fa-solid fa-circle-play"},
+                            {action: "stack", title:"後で見る", icon:"fas fa-stream"},
+                            {action: "bookmark", title:"ブックマーク", icon:"fas fa-bookmark"},
+                            {action: "download", title:"ダウンロードに追加", icon:"fas fa-download"},
+                            {action: "copyVideoUrl", title:"動画urlをコピー", icon:"fas fa-copy"},
+                        ]} class="center-hv nico-grid-button" 
+                            title={cmd.title} 
+                            onclick={ () => cmdButtonClick(row.id, cmd.action) }>
+                            <i class={cmd.icon}></i>
+                        </button>
+                    </div>
+                </template>
+                <template if={ column.key === "info" }>
+                    <div style="display:flex; flex-direction:column;">
+                        <div style="display:flex; flex-direction:column; margin-bottom:10px;">
+                            <div each={ info in getGridItemInfos(row.id) } >
+                                {info}
+                            </div>
+                        </div>
+                        <template if={ row.saved }>
+                            <div title="ローカル保存済み"
+                                class="center-hv nico-grid-state-content nico-grid-state-saved">
+                                <i class="fas fa-hdd"></i>
+                            </div>
+                        </template>
+                        <template if={ row.download }>
+                            <div title="ダウンロード登録済み" 
+                                class="center-hv nico-grid-state-content nico-grid-state-reg-download">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template if={ column.key === "tags" }>
+                    <div class="nico-grid-wrap-cell">
+                        <div class="nico-grid-tag-content" 
+                            each={ tag in getGridItem(row.id).tags }>
+                            {tag}
+                        </div>
+                    </div>  
+                </template>
+                <template if={ column.key === "pubAt" }>
+                    { getGridItem(row.id).pubAt }
+                </template>
+                </template>
+            </template>
+            </virtual-grid-table>
+        </div>
+    </template>
     </div>
     </div>
     <modal-dialog if={ state.dialogEmitter }  emitter={ state.dialogEmitter } ></modal-dialog>

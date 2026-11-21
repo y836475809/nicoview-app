@@ -442,6 +442,6 @@ export function getPlayDataFromLibrary(item){
         sourceUrl: nico_data.videoPath,
         thumbInfo: thumb_info,
         comments: nico_data.getComments(),
-    }
+    };
 }
 

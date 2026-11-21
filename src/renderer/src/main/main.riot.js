@@ -1,6 +1,6 @@
 import { MouseGesture } from "@lib/mouse-gesture.js";
 import { window_obs } from "@lib/my-observable.js";
-
+import emitter from '@renderer/main/events.js';
 import DownloadList from '@renderer/main/download-list.riot';
 import History from '@renderer/main/history.riot';
 import Setting from '@renderer/main/setting.riot';
@@ -65,17 +65,17 @@ export default {
             }
             const page_name = items[cu_index].id.toLowerCase();
             if(page_name == "search" && gesture == dir.left){
-                main_obs.trigger("search:back-page");
+                emitter.emit('search:move-page', -1);
             }
             if(page_name == "search" && gesture == dir.right){
-                main_obs.trigger("search:forward-page");
+                emitter.emit('search:move-page', 1);
             }
         });
 
-        window.electronAPI.on('download:addMark', async (videoId, mark) => {
+        window.electronAPI.on('download:addItem', async (item) => {
             this.updateDownloadBadge();
         });
-        window.electronAPI.on('download:deleteMark', async (videoId, mark) => {
+        window.electronAPI.on('download:deleteItem', async (videoId) => {
             this.updateDownloadBadge();
         });
 

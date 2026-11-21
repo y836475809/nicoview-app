@@ -11,12 +11,73 @@
             height: 100%;
             overflow: hidden;
         }
-    </style>
-    
-    <div class="history-grid-container">
-        <nico-grid if={state.gridData} ...{state.gridData}></nico-grid>
-    </div>    
 
+        .virtual-grid-container {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+
+    <template if={ state.columns.length > 0 }>
+        <div class="virtual-grid-container">
+            <virtual-grid-table
+                on-context-menu={ onGridContextMenu }
+                rows={ state.tableRows }
+                columns={ state.columns }
+                row-height={ 150 }
+                buffer-count={ 5 }
+                scroll-pos-reset={ false }>
+                <template slot="cell">
+                    <template if={ column.key === "thumbImg" }>
+                        <img src={ getGridItem(row.id).thumb_img } class="sample-img"/>
+                    </template>
+                    <template if={ column.key === "title" }>
+                        { getGridItem(row.id).title }
+                    </template>
+                    <template if={ column.key === "command" }>
+                        <div style="display:flex; flex-wrap: wrap;">
+                            <button each={ cmd in [
+                                {action: "play", title:"再生", icon:"fas fa-play"},
+                                {action: "playOnline", title:"オンラインで再生", icon:"fa-solid fa-circle-play"},
+                                {action: "stack", title:"後で見る", icon:"fas fa-stream"},
+                                {action: "bookmark", title:"ブックマーク", icon:"fas fa-bookmark"},
+                                {action: "download", title:"ダウンロードに追加", icon:"fas fa-download"},
+                                {action: "copyVideoUrl", title:"動画urlをコピー", icon:"fas fa-copy"},
+                            ]} class="center-hv nico-grid-button" 
+                                title={cmd.title} 
+                                onclick={ () => cmdButtonClick(row.id, cmd.action) }>
+                                <i class={cmd.icon}></i>
+                            </button>
+                        </div>
+                    </template>
+                    <template if={ column.key === "info" }>
+                        <div style="display:flex; flex-direction:column;">
+                            <div style="display:flex; flex-direction:column; margin-bottom:10px;">
+                                <div each={ info in getGridItemInfos(row.id) } >
+                                    {info}
+                                </div>
+                            </div>
+                            <template if={ row.saved }>
+                                <div title="ローカル保存済み"
+                                    class="center-hv nico-grid-state-content nico-grid-state-saved">
+                                    <i class="fas fa-hdd"></i>
+                                </div>
+                            </template>
+                            <template if={ row.download }>
+                                <div title="ダウンロード登録済み" 
+                                    class="center-hv nico-grid-state-content nico-grid-state-reg-download">
+                                    <i class="fas fa-download"></i>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template if={ column.key === "playAt" }>
+                        { getDateString(getGridItem(row.id).play_date) }
+                    </template>
+                </template>
+            </virtual-grid-table>
+        </div>
+    </template>
     <script>
         import logic from './history.riot.js';
         export default logic;

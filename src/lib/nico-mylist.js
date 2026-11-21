@@ -51,7 +51,7 @@ export class NicoMylist {
     async _requestXML(url){
         this.cancel();
         this._abort = new AbortController();
-        const res = await fetchGet(url, this._abort);
+        const res = await fetchGet(url, this._abort.signal);
         return await res.text();
     }
 

@@ -1,42 +1,23 @@
 import { NICO_URL } from "@lib/nico-url.js";
 import { fetchGet } from "@lib/nico-fetch.js";
 
-const sortNames = [
-    "viewCounter",
-    "mylistCounter",
-    "commentCounter",
-    "startTime",
-    "lastCommentTime",
-    "lengthSeconds",
-];
-const sortOrders = [ "+","-"];
-
-export const searchItems = Object.freeze({
-    sortItems: [
-        {title: "投稿日が新しい順", name:"startTime",order:"-"},
-        {title: "再生数が多い順", name:"viewCounter",order:"-"},
-        {title: "コメントが多い順", name:"commentCounter",order:"-"},
-        {title: "投稿日が古い順", name:"startTime",order:"+"},
-        {title: "再生数が少ない順", name:"viewCounter",order:"+"},
-        {title: "コメントが少ない順", name:"commentCounter",order:"+"}
-    ],       
-    searchTargetItems: [
-        {title: "タグ", target:"tag"},
-        {title: "キーワード", target:"keyword"},
-    ]
-});
-
 const search_max_offset = 100000;
 const search_max_limit = 100;
 
-export class NicoSearchParams {
-    constructor(limit=32, context="electron-app"){
+export class MakeNicoSearchUrl {
+    /**
+     * 
+     * @param {NicoSearchParams} params 
+     * @param {number} page 
+     * @param {string} context 
+     */
+    constructor(params, page, context="electron-app"){
         this._api = "snapshot";
         this._service = "video";
-        this._query = "";
-        this._sort = "";
-        this._page = 1;
-        this._limit = limit;
+        this._params = params;
+        this._page = page;
+        this._limit = 32;
+        /** @type {string[]} */
         this._targets = [];
         this._fields = [
             "contentId","title","tags",
@@ -45,124 +26,58 @@ export class NicoSearchParams {
         this._context = context;
     }
 
-    get(){
-        this._validation();
-
-        return {
-            q: this._query,
+    getUrl(){
+        this._targets = this.target(this._params.target);
+        const params = {
+            q: this._params.query,
             targets: this._targets.join(","),
             fields: this._fields.join(","),
-            _sort: `${this._sort_order}${this._sort_name}`,
+            _sort: `${this._params.sortOrder}${this._params.sortKind}`,
             _offset: this._calcOffset(),
             _limit: this._limit,
             _context: this._context
         };
-    }
+        this._validation();
 
-    getParams(){
-        return {
-            query: this._query,
-            sort_name: this._sort_name,
-            sort_order: this._sort_order,
-            search_target: this._search_target,
-            page: this._page
-        };
-    }
-
-    getParamsHtml(){
-        let sort_name = "f";
-        if(this._sort_name=="startTime"){
-            sort_name = "f";
+        const url = new URL(`${NICO_URL.SEARCH}/api/v2/snapshot/${this._service}/contents/search`);
+        for(const [key, value] of Object.entries(params)){
+            url.searchParams.append(key, `${value}`);
         }
-        if(this._sort_name=="viewCounter"){
-            sort_name = "v";
-        }
-        if(this._sort_name=="commentCounter"){
-            sort_name = "r";
-        }
-        return {
-            query: this._query,
-            sort_name: sort_name,
-            sort_order: this._sort_order=="+"?"a":"d",
-            search_target: this._search_target=="keyword"?"search":"tag",
-            page: this._page
-        };
+        return url.href;
     }
 
-    /**
-     * 
-     * @param {string} name 
-     */
-    api(name){
-        this._api = name;
+    getLimit(){
+        return this._limit;
     }
 
-    getAPI(){
-        return this._api;
-    }
-
-    /**
-     * 
-     * @param {string} name 
-     */
-    service(name){
-        this._service = name;
-    }
-
-    /**
-     * 
-     * @param {string} query 
-     */
-    query(query){
-        this._query = query;
-        this._resetParams();
-    }
+    // getParams(){
+    //     return {
+    //         query: this._query,
+    //         sort_name: this._sort_name,
+    //         sort_order: this._sort_order,
+    //         search_target: this._search_target,
+    //         page: this._page
+    //     };
+    // }
 
     isQueryEmpty(){
-        return this._query.length === 0;
+        return this._params.query.length === 0;
     }
 
     /**
      * 
      * @param {string} kind 
+     * @returns {string[]}
      */
     target(kind){
-        this._search_target = kind;
         if(kind=="keyword"){
-            this._targets = ["title", "description", "tags"];
-            this._resetParams();
-        }else if(kind=="tag"){
-            this._targets = ["tagsExact"];
-            this._resetParams();
-        }else{
-            throw new Error("キーワードまたはタグが選択されていない");
+            return ["title", "description", "tags"];
         }
-    }
-
-    /**
-     * 
-     * @param {number} num 
-     */
-    page(num){
-        this._page = num;
-    }
-    
-    /**
-     * 
-     * @param {string} name 
-     */
-    sortName(name){
-        this._sort_name = name;
-        this._resetParams();
-    }
-
-    /**
-     * 
-     * @param {string} order 
-     */
-    sortOder(order){
-        this._sort_order = order;
-        this._resetParams();
+        if(kind=="tag"){
+            return ["tagsExact"];
+        }
+        
+        throw new Error("キーワードまたはタグが選択されていない");
     }
 
     _calcOffset(){
@@ -171,17 +86,11 @@ export class NicoSearchParams {
 
     _validation(){
         const msgs = [];
-        if(this._query == ""){
+        if(this._params.query == ""){
             msgs.push("検索語が空");
-        }
-        if(!sortNames.includes(this._sort_name)){
-            msgs.push(`${this._sort_name}はソートの対象外`);
         }
         if(this._targets.length==0){
             msgs.push("検索対象のフィールドが設定されていない");
-        }
-        if(!sortOrders.includes(this._sort_order)){
-            msgs.push(`ソート順が"${this._sort_order}", ソート順は+か-`);
         }
         if(this._limit>search_max_limit){
             msgs.push(`コンテンツの最大数が"${this._limit}", 最大数は${search_max_limit}`);
@@ -193,14 +102,9 @@ export class NicoSearchParams {
         if(offset>search_max_offset){ 
             msgs.push(`コンテンツの取得オフセットが"${offset}", 最大数は${search_max_offset}`);
         }
-
         if(msgs.length>0){
             throw new Error(msgs.join("\n"));
         }
-    }
-
-    _resetParams(){
-        this._page = 1;
     }
 }
 
@@ -218,25 +122,24 @@ export class NicoSearch {
 
     /**
      * 
-     * @param {NicoSearchParams} params 
+     * @param {string} url 
+     * @param {number} page 
+     * @param {number} limit 
      * @returns {Promise<NicoSearchResultItem>}
      */
-    async search(params){   
-        const service = params._service;
-        const page = params._page;
-        const query_json = params.get();
-        const url = new URL(`${NICO_URL.SEARCH}/api/v2/snapshot/${service}/contents/search`);
-        for(const key in query_json){
-            url.searchParams.append(key, query_json[key]);
-        }
+    async search(url, page, limit){   
         try {
             this.cancel();
             this._abort = new AbortController();
-            const res = await fetchGet(url.href, this._abort);
+            const timeoutSignal = AbortSignal.timeout(5000);
+            const combinedSignal = AbortSignal.any([this._abort.signal, timeoutSignal]);
+            const res = await fetchGet(url, combinedSignal);
+            if (!res.ok) {
+                throw new Error(`HTTPError status: ${res.status}`);
+            }
+            /** @type {NicoSearchResponse} */
             const result = await res.json();
-
-            const search_limit = params._limit;
-
+            const search_limit = limit;
             const search_result_num = result.meta.totalCount;
             let total_page_num = 0;
             if(search_result_num < search_max_offset+search_limit){
@@ -266,21 +169,23 @@ export class NicoSearch {
 
             return search_result;
         } catch (error) {
-            if(error.status){
-                let message = `status=${error.status}, エラー`;
-                if(error.status === 400){
-                    message = `status=${error.status}, 不正なパラメータです`; 
-                }else if(error.status === 404){
-                    message = `status=${error.status}, ページが見つかりません`; 
-                }else if(error.status === 500){
-                    message = `status=${error.status}, 検索サーバの異常です`; 
-                }else if(error.status === 503){
-                    message = `status=${error.status}, サービスがメンテナンス中です`; 
+            if (error instanceof DOMException) {
+                if (error.name === 'TimeoutError') {
+                    throw new Error('TimeoutError');
                 }
-                throw new Error(message);                     
-            }else{
-                throw error;     
+                if (error.name === 'AbortError') {
+                    // return;
+                }
             }
+
+            // 通常のネットワークエラー (TypeError)
+            if (error instanceof TypeError) {
+                throw new Error(`TypeError: ${error.message}`);
+            }
+
+            // その他一般的なエラー
+            const unknownError = /** @type {any} */ (error);
+            throw new Error(`UnknownError: ${unknownError?.message || error}`);
         }
     }
 }

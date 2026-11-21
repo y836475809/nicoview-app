@@ -1,5 +1,4 @@
 @import url(../../../node_modules/@fortawesome/fontawesome-free/css/all.min.css);
-@import url(../src/common/nico-grid-formatter.css);
 
 * {
     box-sizing: border-box; 
@@ -45,4 +44,35 @@ input::placeholder {
 
 button {
   user-select: none;
+}
+
+.nico-grid-button {
+  margin-top: 5px;
+  margin-right: 5px;
+  width: 25px;
+  height: 25px;
+}
+.nico-grid-button,
+.nico-grid-button > i {
+  font-size: 15px;
+  color: gray;
+  cursor: pointer;
+}
+.nico-grid-button:hover > i,
+.nico-grid-button > i:hover {
+  color: black;
+}
+
+.nico-grid-state-content {
+  width: 30px;
+  height: 30px;
+  border-radius: 2px;
+  font-size: 20px;
+  color: #444444;
+}
+.nico-grid-state-saved {
+  background-color: #7fbfff;
+}
+.nico-grid-state-reg-download {
+  background-color: hotpink;
 }

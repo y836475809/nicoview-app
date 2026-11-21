@@ -27,15 +27,15 @@ const getVideoAudioPairs = (domand) => {
 /**
  * 
  * @param {string} url 
- * @param {AbortController?} abort 
+ * @param {AbortSignal|null} signal 
  * 
  * @returns {Promise<Response>}
  */
-export const fetchGet = async (url, abort) => {
+export const fetchGet = async (url, signal) => {
     const cutomUrl = getCustomUrl(url);
     return await fetch(cutomUrl, {
         method: 'GET',
-        signal: abort?.signal
+        signal: signal
     });
 };
 

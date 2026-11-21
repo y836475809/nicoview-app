@@ -24,22 +24,6 @@
             padding-left: 5px;
         }
 
-        .search-target-container {
-            display: flex;
-            margin-left: auto;
-        }
-        .search-target-none {
-            display: none;
-        }
-        .search-target {
-            margin-right: 5px;
-            user-select: none;
-        }
-        .search-target > input[type=checkbox] +label {
-            cursor: pointer;
-            height: 30px;
-        }
-
         .library-controls-container .search-container {
             margin-left: auto;
         }
@@ -71,66 +55,29 @@
         .button > i:hover {
             color: black;
         }
-        .search-container > .search-button,
         .search-container > .clear-button {
             border: 1px solid gray;
-        }
-        .search-container > .search-button {
-            border-left-width: 0px !important;
-            border-right-width: 0px !important;
-            width: 20px;
         }
         .search-container > .clear-button {
             border-left-width: 0px !important;
             width: 25px;
         }
-        .search-container > .search-button > i,
         .search-container > .clear-button > i {
             font-size: 1.2em;
         }
-
-        .search-container > .toggle-target-button > i {
-            font-size: 15px;
-        }
-
-        .search-container > .add-button,
-        .search-container > .toggle-target-button {
+        .search-container > .add-button {
             background-color: rgba(0, 0, 0, 0);
         }
-
-        .library-grid-container {
-            width: 100%;
-            height: calc(100% - var(--search-button-size) - var(--margin));
-            overflow: hidden;
+        .selected-fav {
+            color: royalblue !important;
         }
 
-        .library-grid-container .slick-cell.l2.r2 {
-            white-space: normal;
-        }
-
-        .thumbnail-wrap {
-            height: 135px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .thumbnail-S {
-            object-fit: contain;
-            width: 130px;
-            height: 100px;
-        }
-        .thumbnail-L {
-            object-fit: contain;
-            width: 180px;
-            height: 135px;
-        }
         .library-container {
             display: flex;
             height: 100%;
             margin-bottom: var(--margin);
         }
         .library-sidebar {
-            /*width: 100%;*/
             width: 250px;
             height: 100%;
             background-color: var(--control-color);
@@ -144,48 +91,90 @@
             width: calc(100% - 250px);
             height: 100%;
         }
+        .virtual-grid-container {
+            width: 100%;
+            height: calc(100% - 35px);
+        }
+        .sample-img {
+            width: 180px;
+            height: 135px; 
+        }
     </style>
     
     <div class="library-container">
         <div class="library-sidebar">
-        <listview items={ state.parentItems } 
-            actions={ listActions }>
-            <i class="fas fa-square item-icon"></i>
-            <div class="item-body">
-                { listItemData.title }
-            </div>
-        </listview>
+            <listview items={ state.parentItems } 
+                actions={ listActions }>
+                <i class="fas fa-square item-icon"></i>
+                <div class="item-body">
+                    { listItemData.title }
+                </div>
+            </listview>
         </div>
-    <div class="library-content-container">
-    <div class="library-controls-container">
-        <div class="item-info center-v">項目数 {state.num_filtered_items.toLocaleString()}/{state.num_items.toLocaleString()}</div>
-        <div class="search-container">
-            <div class="search-target-container search-target-none">
-                <div class="search-target center-v" each={item in search_targets} >
-                    <input type="checkbox" id={getSearchTargetElmID(item.id)} />
-                        <label for={getSearchTargetElmID(item.id)} class="center-v">{item.title}</label>
+        <div class="library-content-container">
+            <div class="library-controls-container">
+                <div class="item-info center-v">項目数 {state.num_filtered_items.toLocaleString()}/{state.num_items.toLocaleString()}</div>
+                <div class="search-container">
+                    <input class="search-input" placeholder="検索" onkeydown={onkeydownSearchInput} />
+                    <div class="button clear-button center-hv" title="全て表示" onclick={onclickShowAll}>
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="button add-button center-hv" title="検索条件を保存" onclick={onclickSaveSearch}>
+                        <i class={ `fa-star ${state.searchIconActive ? 'fas selected-fav' : 'far' }` }></i>
+                    </div>
                 </div>
             </div>
-            <div class="button toggle-target-button center-hv" title="検索対象選択の切り替え" onclick={onclickToggleSearchTargets}>
-                <i class="fas fa-filter"></i>
-            </div>
-            <input class="search-input" placeholder="検索" onkeydown={onkeydownSearchInput} />
-            <div class="button search-button center-hv" title="検索" onclick={onclickSearch}>
-                <i class="fas fa-search"></i>
-            </div>
-            <div class="button clear-button center-hv" title="全て表示" onclick={onclickShowAll}>
-                <i class="fas fa-times-circle"></i>
-            </div>
-            <div class="button add-button center-hv" title="検索条件を保存" onclick={onclickSaveSearch}>
-                <i class="far fa-star"></i>
-            </div>
+            <template if={ state.columns.length > 0 }>
+                <div class="virtual-grid-container">
+                    <virtual-grid-table
+                    on-context-menu={ onGridContextMenu }
+                    rows={ state.tableRows }
+                    columns={ state.columns }
+                    row-height={ 150 }
+                    buffer-count={ 5 }>
+                    <template slot="cell">
+                        <template if={ column.key === "thumbImg" }>
+                            <img src={ getGridItem(row.id).thumb_img } class="sample-img"/>
+                        </template>
+                        <template if={ column.key === "title" }>
+                            { getGridItem(row.id).title }
+                        </template>
+                        <template if={ column.key === "command" }>
+                            <div style="display:flex; flex-wrap: wrap;">
+                                <button each={ cmd in [
+                                    {action: "play", title:"再生", icon:"fas fa-play"},
+                                    {action: "playOnline", title:"オンラインで再生", icon:"fa-solid fa-circle-play"},
+                                    {action: "stack", title:"後で見る", icon:"fas fa-stream"},
+                                    {action: "bookmark", title:"ブックマーク", icon:"fas fa-bookmark"},
+                                    {action: "copyVideoUrl", title:"動画urlをコピー", icon:"fas fa-copy"},
+                                ]} class="center-hv nico-grid-button" 
+                                    title={cmd.title} 
+                                    onclick={ () => cmdButtonClick(row.id, cmd.action) }>
+                                    <i class={cmd.icon}></i>
+                                </button>
+                            </div>
+                        </template>
+                        <template if={ column.key === "info" }>
+                            <div style="display:flex; flex-direction:column;">
+                                <div each={ info in getGridItemInfos(row.id) } >
+                                    {info}
+                                </div>
+                            </div>
+                        </template>
+                        <template if={ column.key === "creationAt" }>
+                            { getDateString(getGridItem(row.id).creation_date) }
+                        </template>
+                        <template if={ column.key === "pubAt" }>
+                            { getDateString(getGridItem(row.id).pub_date) }
+                        </template>
+                        <template if={ column.key === "playCount" }>
+                            { getGridItem(row.id).play_count }
+                        </template>
+                    </template>
+                    </virtual-grid-table>
+                </div>
+            </template>
         </div>
-    </div>
-    <div class="library-grid-container">
-        <nico-grid if={state.gridData} ...{state.gridData}>
-        </nico-grid>
-    </div>
-    </div>
     </div>
     <modal-dialog if={ state.dialogEmitter }  emitter={ state.dialogEmitter } ></modal-dialog>
 

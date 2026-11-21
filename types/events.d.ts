@@ -8,3 +8,8 @@ export interface DialogEventMap {
   'dialog:cancel': void;
 }
 export type DialogEmitter = Emitter<DialogEventMap>;
+
+export interface MainEvents {
+  'search:move-page': number;
+}
+export type MainEmitter = Emitter<MainEvents>;

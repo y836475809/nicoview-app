@@ -1,5 +1,4 @@
 
-
 // 再生履歴
 interface HistoryItem {
     thumb_img: string;
@@ -8,27 +7,7 @@ interface HistoryItem {
     play_date: number;
 }
 
-/**
- * サイドバーのリストアイテム
- * @typedef {Object} ListItem 
- * @property {string} title 表示名
- * @property {string} state 表示状態
- * @property {boolean} marked true:アイコンを赤色にする
- */
-
-declare const DownloadState: {
-    readonly wait: 0,
-    readonly downloading: 1,
-    readonly complete: 2,
-    readonly error: 3
-};
-
-declare const DownloadResult: {
-    readonly complete: 'complete',
-    readonly skip: 'skip',
-    readonly cancel: 'cancel',
-    readonly error: 'error'
-};
+type DownloadState = 'wait'|'downloading'|'complete'|'skip'|'cancel'|'error';
 
 // ダウンロード
 interface DownloadItem {
@@ -36,8 +15,20 @@ interface DownloadItem {
     title: string;
     // TODO
     // state: 'wait'|'run'|'complete'|'error';
-    state: number;
+    state: DownloadState;
     thumb_img: string;
+}
+
+interface DownloadResult {
+    message: string;
+    state: DownloadState;
+    libraryItem?: LibraryItem;
+}
+
+interface DownloadSchedule {
+    hour: number;
+    minute: number;
+    enable: boolean;
 }
 
 /**
@@ -88,78 +79,79 @@ interface MyListItem {
     items: MyListVideoItem[];
 }
 
-/**
- * ライブラリ検索条件
- * @typedef {Object} LibrarySearchItem 
- * @property {string} title
- * @property {string} query
- * @property {string[]} target_ids
- * @property {boolean} [marked]
- */
+type NicoSortKind = 'startTime'|'viewCounter'|'commentCounter';
+type NicoSortOrder = '-'|'+';
+type NicoTarget = 'tag'|'keyword';
 
-/**
- * ニコニコ動画検索ソート種類
- * 検索ページのソート種類項目を生成するためのデータ
- * @typedef {Object} NicoSearchSortItem 
- * @property {string} title
- * @property {string} name
- * @property {string} order
- */
-
-/**
- * ニコニコ動画検索対象条件
- * 検索ページの検索対象項目を生成するためのデータ
- * @typedef {Object} NicoSearchTargetItem 
- * @property {string} title
- * @property {string} target
- */
-
-/**
- * ニコニコ動画検索条件
- * @typedef {Object} NicoSearchParamsItem
- * @property {string} query
- * @property {string} sort_name
- * @property {string} sort_order
- * @property {string} search_target
- * @property {number} page
- */
+interface NicoSearchParams {
+    query: string;
+    sortKind: NicoSortKind;
+    sortOrder: NicoSortOrder;
+    target: NicoTarget;
+}
 
 interface NicoSearchItem {
     title: string;
     query: string;
-    sort_name: string;
-    sort_order: string;
-    search_target: string;
+    sort_name: NicoSortKind;
+    sort_order: NicoSortOrder;
+    search_target: NicoTarget;
     marked: boolean;
 }
 
-/**
- * ニコニコ動画検索結果の検索数、ページ数情報
- * @typedef {Object} NicoSearchResultPageItem 
- * @property {number} page_num
- * @property {number} total_page_num
- * @property {number} search_result_num
- */
+interface NicoSearchResponse {
+    meta: {
+        status: number;
+        totalCount: number;
+        id: string;
+    };
+    data: {
+        thumbnailUrl: string;
+        contentId: string;
+        title: string;
+        tags: string;
+        viewCounter: number;
+        commentCounter: number;
+        lengthSeconds: number;
+        startTime: string;
+    }[];
+}
 
-/**
- * ニコニコ動画検索結果の動画情報
- * @typedef {Object} NicoSearchResultVideoItem 
- * @property {string} thumbnailUrl
- * @property {string} contentId
- * @property {string} title
- * @property {number} viewCounter
- * @property {number} commentCounter
- * @property {number} lengthSeconds
- * @property {number} startTime
- * @property {string} tags
- */
+// ニコニコ動画検索結果の検索数、ページ数情報
+interface NicoSearchResultPageItem {
+    page_num: number;
+    total_page_num: number;
+    search_result_num: number;
+}
 
-/**
- * ニコニコ動画検索結果
- * @typedef {Object} NicoSearchResultItem
- * @property {NicoSearchResultPageItem} page_ifno
- * @property {NicoSearchResultVideoItem[]} list
- */
+// ニコニコ動画検索結果の動画情報
+interface NicoSearchResultVideoItem {
+    thumbnailUrl: string;
+    contentId: string;
+    title: string;
+    viewCounter: number;
+    commentCounter: number;
+    lengthSeconds: number;
+    startTime: string;
+    tags: string;
+}
+
+interface NicoSearchResultGridItem {
+    thumbnailUrl: string;
+    videoId: string;
+    title: string;
+    viewCounter: number;
+    commentCounter: number;
+    playTime: number;
+    pubAt: string;
+    tags: string[];
+}
+
+// ニコニコ動画検索結果
+interface NicoSearchResultItem {
+    page_ifno: NicoSearchResultPageItem;
+    list: NicoSearchResultVideoItem[];
+}
 
 /**
  * 動画更新結果
@@ -237,17 +229,9 @@ interface StackItem {
  * @property {string} font_size フォントサイズ
  */
 
-
-// オーナー情報
-interface Owner {
-    iconURL: string;
-    id: string;
-    nickname: string;
-}
-
 // 動画タグ
 interface VideoTag {
-    id: string;
+    // id: string;
     isLocked: boolean
     name: string;
 }
@@ -257,15 +241,15 @@ interface VideoTag {
 // 動画情報
 interface ThumbVideo {
     description: string;
-    duration: string;
+    duration: number;
     largeThumbnailURL: string;
-    mylistCount
+    mylistCount: number;
     postedDateTime: string;
     thumbnailURL: string;
     title: string;
     video_id: string;
     video_type: string;
-    viewCount: number
+    viewCount: number;
 }
 
 
@@ -282,42 +266,6 @@ interface ThumbInfo {
     is_economy: boolean;
 }
 
-interface NvComment {
-    id: string;
-    no: number;
-    vposMs: number;
-    body: string;
-    commands: string[];
-    userId: string;
-    isPremium: string;
-    score: number;
-    postedAt: string;
-    nicoruCount: number;
-    nicoruId: string;
-    source: string;
-    isMyPost: string;
-}
-
-interface NvCommentThread {
-  id: string;
-  fork: string;
-  commentCount: number;
-  comments: NvComment[];
-}
-
-interface NvCommentMateData {
-  meta: {
-    status: number;
-  };
-  data: {
-    globalComments: {
-      id: string;
-      count: number;
-    }[];
-    threads: NvCommentThread[];
-  };
-}
-
 interface Chat {
   content: string;
   date: number;
@@ -325,6 +273,7 @@ interface Chat {
   no: number;
   user_id: string;
   vpos: number;
+  deleted?: number;
 }
 
 interface CommentChat {
@@ -409,18 +358,6 @@ interface NGCommentItem {
  * @property {Number} [view_margin_num]
  */
 
-/**
- * NicoGrid state
- * @typedef {Object} NicoGridState
- * @property {NicoGridColumnsState[]} columns
- * @property {NicoGridSortParam} sort_param
- */
-
-/** 
- * @typedef {import("@lib/my-observable").MyObservable} MyObservable
- * @typedef {import("@lib/modal-dialog").ModalDialog} ModalDialog
- * @typedef {import("node_modules/riot/riot").RiotComponent} RiotComponent
- */
 
 interface ConfigColumn {
     id: string;
@@ -470,11 +407,9 @@ interface AppConfig {
     download: {
         dir: string|null;
         schedule: {
-        date: {
             hour: number;
             minute: number;
-        };
-        enable: boolean;
+            enable: boolean;
         };
         wait_time: number;
     };
@@ -560,7 +495,7 @@ interface DownloadItem {
 };
 
 interface LibraryItem {
-    data_type: string;
+    data_type: 'json'|'xml';
     title: string;
     video_id: string;
     video_type: string;
@@ -613,4 +548,15 @@ interface GridTableColumn {
 
 interface GridTableItem {
     id: string;
+    saved?: boolean;
+    download?: boolean;
+}
+
+interface IpcResult {
+    ok: boolean;
+    error?: {
+        name: string;
+        message: string;
+        stack: string;  
+    };
 }

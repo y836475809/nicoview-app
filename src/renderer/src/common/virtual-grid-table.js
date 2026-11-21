@@ -5,8 +5,11 @@ export default {
         scrollTop: 0,
         columns: [],
         visibleRows: [],
-        selectedId: null
+        
+        selectedId: null,
     },
+    
+    lastRows: [],
 
     onBeforeMount(props, state) {
         this.state.scrollTop = 0;
@@ -14,7 +17,7 @@ export default {
             ...col,
             width: col.width || 150
         }));
-
+        this.lastRows = props.rows;
         this.updateVisibleRows(props, state, 400);
     },
 
@@ -59,6 +62,13 @@ export default {
     onBeforeUpdate(props, state) {
         const viewport = this.$('.js-vgt-viewport');
         const currentHeight = viewport ? viewport.clientHeight : 400;
+        if (this.lastRows !== props.rows) {
+            if(props.scrollPosReset && viewport){
+                viewport.scrollTop = 0;
+                this.state.scrollTop = 0;
+            }
+            this.lastRows = props.rows;
+        }
         this.updateVisibleRows(props, state, currentHeight);
     },
 

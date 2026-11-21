@@ -1,6 +1,7 @@
 
 // const cheerio = require("cheerio");
 import * as cheerio from 'cheerio';
+import { NicoAPI } from './niconico.js';
 
 /**
  * 
@@ -147,35 +148,17 @@ export const json_thumb_info_tags = (nico_api_tags) => {
     });  
 };
 
+/**
+ * 
+ * @param {NicoAPI} nico_api 
+ * @returns {ThumbInfo}
+ */
 export const json_thumb_info = (nico_api) => {
-    const video = nico_api.getVideo();
-    const owner = nico_api.getOwner();
-    const tags = json_thumb_info_tags(nico_api.getTags());
-    return {
-        video: {
-            video_id: video.id,
-            title: video.title, 
-            description: video.description, 
-            thumbnailURL: video.thumbnail.url, 
-            largeThumbnailURL: video.thumbnail.largeUrl, 
-            postedDateTime: video.registeredAt, 
-            duration: video.duration, 
-            viewCount: video.count.view, 
-            mylistCount: video.count.mylist, 
-            video_type: video.videoType
-        },
-        is_deleted: false,
-        is_economy: false,
-        thread: {
-            commentCount: video.count.comment
-        },
-        tags: tags,
-        owner: {
-            id: owner?owner.id:"", 
-            nickname: owner?owner.nickname:"", 
-            iconURL: owner?owner.iconUrl:"", 
-        }
-    };
+    const thumbInfo = nico_api.getThumbInfo();
+    if(!thumbInfo){
+        throw new Error("json_thumb_info: !thumbInfo");
+    }
+    return thumbInfo;
 };
 
 /**

@@ -1,3 +1,4 @@
+import { NicoSearch } from '@/src/lib/nico-search.js';
 import { DialogEmitter } from './events.js';
 
 declare module 'riot' {
@@ -7,6 +8,7 @@ declare module 'riot' {
 }
 
 global {
+    // ListView
     interface ListItem {
         id: Symbol;
     }
@@ -23,7 +25,6 @@ global {
         selectedIndex: number|null;
     } 
     type ListViewBase = import('riot').RiotComponent<ListViewProps, ListViewState>;
-    // type ListViewBase = bb<ListViewProps, ListViewState>;
     interface ListViewCustom extends ListViewBase {
         moveFromTop: number;
         moveToIndex: number|null;
@@ -35,51 +36,178 @@ global {
     }
     type ListViewComponent = Partial<ListViewCustom> & ThisType<ListViewCustom>;
 
+    // Library
+    interface LibraryViewProps {
+    } 
+    type LibraryViewState = {
+        num_filtered_items: number;
+        num_items: number;
+        searchIconActive: boolean;
+        dialogEmitter: DialogEmitter;
+    } & ListViewLogicState<LibrarySearchItem> 
+      & GridTableLogicState;
+    type LibraryViewBase = import('riot').RiotComponent<LibraryViewProps, LibraryViewState>;
+    interface LibraryViewCustom extends LibraryViewBase,
+            ListViewLogic<LibrarySearchItem>, 
+            GridTableLogic<LibraryItem> {
+        onGridContextMenu(id: string): void;
 
+        loadItems(): Promise<void>;
+        play(item: LibraryItem, online: boolean): Promise<void>;
+
+        getSearchInputElem(): HTMLInputElement;
+        getSearchInputValue(): string;
+        setSearchInputValue(value: string): void;
+   
+        filterItems(words: string[]): void;
+        onkeydownSearchInput(e: Event): void;
+        onclickShowAll(e: Event): void;
+        onclickSaveSearch(): void;
+        deleteLibraryData(video_ids: string[]): Promise<void>;
+        convertVideo(video_id: string): Promise<void>;
+    }
+    type LibraryViewComponent = 
+        Partial<LibraryViewCustom> & ThisType<LibraryViewCustom>;
+
+     
+    // ListViewLogic
     interface ListViewAcitons {
         click: (index: number) => void;
         delete: (index: number) => void;
         move: (index1: number, index2: number) => void;
     }
-
-    interface LibraryViewProps {
-    } 
-    interface LibraryViewState {
-        num_filtered_items: number;
-        num_items: number;
-        dialogEmitter: DialogEmitter;
-        parentItems: LibrarySearchItem[];
-        // gridData:any;
-    } 
-    type LibraryViewBase = import('riot').RiotComponent<LibraryViewProps, LibraryViewState>;
-    interface LibraryViewCustom extends LibraryViewBase {
-        listActions: ListViewAcitons;
-        search_targets: {title:string, id:string}[];
-        // nico_grid_obs: any;
-
-        itemClick(index: number): void;
-        itemDelete(index: number): void;
-        itemMove(index1: number, index2: number): void;
-        loadItems(): Promise<void>;
-        play(item: LibraryItem, online: boolean): Promise<void>;
-        setSearchTargets(target_ids: string[]): void;
-        getSearchTargetElm(target_id: string): HTMLInputElement;
-        getSearchTargetElmID(id: string): string;
-        getSearchTargetIDs(): string[];
-        getSearchInputElm(): HTMLInputElement|null;
-        getSearchTargetEnable(): boolean;
-        setSearchTargetEnable(enable: boolean): void;
-        filterItems(query: string, target_ids: string[]): void;
-        onclickSearch(e: Event): void;
-        onclickToggleSearchTargets(e: Event): void;
-        onkeydownSearchInput(e: Event): void;
-        onclickShowAll(e: Event): void;
-        onclickSaveSearch(): void;
-        loadLibraryItems(items: LibraryItem[]): Promise<void>;
-        deleteLibraryData(video_ids: string[]): Promise<void>;
-        convertVideo(video_id: string): Promise<void>;
+    interface ListViewLogicState<T> {
+         parentItems: T[]   
     }
-    type LibraryViewComponent = Partial<LibraryViewCustom> & ThisType<LibraryViewCustom>;
+    interface ListViewLogic<T> {
+        state: ListViewLogicState<T>
+        listActions?: ListViewAcitons;
+        getItemicon(item: T): string;
+        listItemClick(index: number): void;
+        onBeforeMount(props: any):void;
+    }
+
+    // GridTableLogic
+    type cmdActions = 'play'|'playOnline'|'stack'|'bookmark'|'download'|'copyVideoUrl';
+    type cmdTarget = 'videoId'|'title'|'thumbnailUrl';
+    interface GridTableLogicState {
+        columns: GridTableColumn[],
+        tableRows: GridTableItem[],   
+    }
+    interface GridTableLogic<T> {
+        state: GridTableLogicState,
+        gridTableItems: Map<string, T>;
+
+        getGridItem(id: string): T|undefined;
+        getGridItemInfos(id: string): string[];
+        getDateString(dateNumber: number): string;
+
+        getCmdParam(item: T, target: cmdTarget): string;
+        cmdButtonClick(id: string, action: cmdActions): void;
+    }
+
+    // nico search
+    interface NicoSearchViewProps {
+    } 
+    type NicoSearchViewState = {
+        pagination: {
+            currentPageNum: number;
+            totalPageNum: number;
+            searchHitNum: number;
+        };
+        searchParams: {
+            sortKind: NicoSortKind;
+            sortOrder: NicoSortOrder;
+            target: NicoTarget;
+        };
+        dialogEmitter: DialogEmitter;
+        dummyId: string;
+    } & ListViewLogicState<NicoSearchItem> 
+      & GridTableLogicState;
+    type NicoSearchViewBase = import('riot').RiotComponent<
+        NicoSearchViewProps, 
+        NicoSearchViewState>;
+    interface NicoSearchViewCustom extends NicoSearchViewBase, 
+            ListViewLogic<NicoSearchItem>, 
+            GridTableLogic<NicoSearchResultGridItem> {
+        nico_search: NicoSearch|null;
+        doSearch: boolean;
+        nicoSearchSelects: {
+            sortKinds: {label: string; value: NicoSortKind}[];
+            sortOrders: {label: string; value: NicoSortOrder}[];
+            targets: {label: string; value: NicoTarget}[];
+        };
+
+        getGridItemInfos(id: string): string[];
+        onGridContextMenu(id: string): Promise<void>;
+
+        onChangeSearchSortKind(value: NicoSortKind): void;
+        onChangeSearchSortOrder(value: NicoSortOrder): void;
+        onChangeSearchTarget(value: NicoTarget): void;
+        getNicoSearchParams(): NicoSearchParams;
+        setNicoSearchParams(item:NicoSearchItem ): void;
+        onChangePageInput(e: Event): void;
+        onMovePage(move: number): void;
+        
+        loadItems(): Promise<void>;
+        getSearchInputElem(): HTMLInputElement;
+        canSearch(): boolean;
+        search(): void;
+        onCancelSearch(): void;
+        setData(searchResult: NicoSearchResultItem): void;
+        onclickSearch(): void;
+        onkeydownInput(e: KeyboardEvent): void;
+        onclickAddSearch(): void;
+    };
+    type NicoSearchViewComponent = Partial<NicoSearchViewCustom> 
+        & ThisType<NicoSearchViewCustom>;
+ 
+    // history
+    type HistoryViewState = {
+    } & GridTableLogicState;
+    type HistoryViewBase = import('riot').RiotComponent<{}, GridTableLogicState>;
+    interface HistoryViewCustom extends HistoryViewBase, GridTableLogic<HistoryItem> {
+        initGridTable(): void;
+        loadItems(): void;
+        addData(item: HistoryItem): Promise<void>;
+    }
+    type HistoryViewComponent = Partial<HistoryViewCustom> 
+        & ThisType<HistoryViewCustom>;
+
+    // download
+    type DownloadViewState = {
+        dl_disabled: string;
+        schedule: DownloadSchedule;
+    } & GridTableLogicState;
+    type DownloadViewBase = import('riot').RiotComponent<{}, DownloadViewState>;
+    interface DownloadViewCustom extends DownloadViewBase, GridTableLogic<DownloadItem> {
+        scheduled_task: ScheduledTask;
+        downloading: boolean;
+        cancel_download: boolean;
+        stateMessageMap: Map<string, string>;
+
+        onGridContextMenu(id: string): Promise<void>;
+        initSchedule(): Promise<void>;
+        onChangeSchedule(hour: number, minute: number, enable: boolean): void
+        getDownloadState(id: string): string;
+        updateDownloadState(videoId: string, messgae: string, state: DownloadState): void;
+        initGridTable(): void;
+        loadItems(): Promise<void>;
+        cancelDownload(): Promise<void>;
+        onclickStartDownload(e: Event): Promise<void>;
+        onclickStopDownload(e: Event): void;
+        onclickClearDownloadedItems(): void;
+        onChangeDownloadItem(): Promise<void>;
+
+        addDownloadItem(item: DownloadItem): Promise<void>;
+        deleteDownloadItem(videoId: string): Promise<void>;
+        clearDownloadItems(): Promise<void>;
+        wait(wait_time: number, video_id: string, do_cancel: ()=>Promise<boolean>): Promise<void>;
+        startDownload(): Promise<void>;
+    }
+    type DownloadViewComponent = Partial<DownloadViewCustom> 
+        & ThisType<DownloadViewCustom>;
+    
 
     // Grid
     interface GridTableRow {
@@ -94,6 +222,7 @@ global {
         rowHeight: number;
         viewportHeight: number;
         bufferCount: number;
+        scrollPosReset: boolean;
         onContextMenu: (id: string) => void;
     }
     interface GridTableState {
@@ -105,6 +234,7 @@ global {
     }
     type GridTableBase = import('riot').RiotComponent<GridTableProps, GridTableState>;
     interface GridTablewCustom extends GridTableBase {
+        lastRows: GridTableItem[];
         resizeObserver: ResizeObserver;
         scrollAnimationFrame: number|null;
         onItemClick: (id: string) => void;
@@ -113,5 +243,4 @@ global {
         updateVisibleRows: (props: GridTableProps, state: GridTableState, viewportHeight: number) => void;
     }
     type GridTablewComponent = Partial<GridTablewCustom> & ThisType<GridTablewCustom>;
-
 }

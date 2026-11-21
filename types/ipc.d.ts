@@ -18,6 +18,8 @@ type ListViewCommand
   = 'itemMoveUp1'|'itemMoveUp5'|'itemMoveTop'|
     'itemMoveDown1'|'itemMoveDown5'|'itemMoveBottom';
 
+type DownloadDir = 'data'|'HlsTmp';
+
 type MainEvent = IpcMainInvokeEvent;
 
 type IpcChannels = {
@@ -45,12 +47,20 @@ type IpcChannels = {
 
   'download:showContextMenu': (event: MainEvent, videoId: string) => Promise<DownloadCommand|null>;
   'download:addItem': (event: MainEvent, item: DownloadItem) => Promise<void>;
+  'download:deleteItem': (event: MainEvent, videoId: string) => Promise<void>;
   'download:getItems': (event: MainEvent) => Promise<DownloadItem[]>;
   'download:saveItems': (event: MainEvent, items: DownloadItem[]) => Promise<void>;
   'download:getMarkedIds': (event: MainEvent) => Promise<string[]>;
-  'download:startDownload': (event: MainEvent, videoId: string) => Promise<void>;
+  'download:startDownload': (event: MainEvent, videoId: string) => Promise<DownloadResult>;
   'download:cancelDownload': (event: MainEvent) => Promise<void>;
-  'download:deleteMark': (event: MainEvent, videoId: string ) => Promise<void>;
+  
+  'download:saveHlsMedia': (event: MainEvent, url: string, filename: string) => Promise<IpcResult>;
+  'download:saveHlsManifest': (event: MainEvent, filename: string, manifest: string) => Promise<IpcResult>;
+  'download:existsFFmpeg': (event: MainEvent) => Promise<boolean>;
+  'download:hlsToMp4': (event: MainEvent, 
+      videoManifestFilename: string, 
+      audioManifestFilename: string,
+      mp4Filename: string) => Promise<IpcResult>;
 
   'history:addItem': (event: MainEvent, item: HistoryItem) => Promise<void>;
   'history:getItems': (event: MainEvent) => Promise<HistoryItem[]>;
@@ -90,6 +100,7 @@ type IpcChannels = {
 
   'listView:showContextMenu': (event: MainEvent) => Promise<ListViewCommand|null>;
 
+  'clipboardCopy': (event: MainEvent, text: string) => Promise<void>;
 };
 
 type TailParameters<T> = T extends (event: IpcMainInvokeEvent, ...args: infer P) => any ? P : never;
@@ -105,10 +116,8 @@ type onIpcChannels = {
   'library:cmdDeleteItem': (videoId: string) => void;
 
   'download:addItem': (item: DownloadItem) => void;
-  'download:addMark': (videoId: string, mark: 'reg'|'downloaded') => void;
-  'download:deleteMark': (videoId: string, mark: 'reg'|'downloaded') => void;
+  'download:deleteItem': (videoId: string) => void;
   'download:DownloadProgress': (videoId: string, state: DownloadState, message: string) => Promise<void>;
-  'download:DownloadResult': (videoId: string, result: DownloadResult, message: string) => Promise<void>;
   
   'mylist:loadPage': (mylistId: string) => void;
 

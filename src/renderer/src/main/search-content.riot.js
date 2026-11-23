@@ -204,6 +204,7 @@ export default {
             for (const row of this.state.tableRows) {
                 if(row.id === item.video_id){
                     row.download = true;
+                    break;
                 }
             }
             this.update();
@@ -212,9 +213,19 @@ export default {
             for (const row of this.state.tableRows) {
                 if(row.id === videoId){
                     row.download = false;
+                    break;
                 }
             }
             this.update();  
+        });
+        window.electronAPI.on('event:library:deleteItem', async (videoId) => { 
+            for (const row of this.state.tableRows) {
+                if(row.id === videoId){
+                    row.saved = false;
+                    break;
+                }
+            }
+            this.update(); 
         });
 
         // main_obs.on("search:search-tag", async (args)=> {

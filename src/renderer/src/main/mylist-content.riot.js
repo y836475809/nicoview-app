@@ -113,7 +113,7 @@ export default {
             move: (index1, index2) => this.itemMove(index1, index2)
         };
 
-        window.electronAPI.on('library:addItem', (item) => {
+        window.electronAPI.on('event:library:addItem', (item) => {
             const video_id = item.video_id;
             this.nico_grid_obs.trigger("update-item", {
                 id: video_id,
@@ -121,10 +121,10 @@ export default {
             });
         });
 
-        window.electronAPI.on('library:deleteItem', (item) => {
-            const video_id = item.video_id;
+        window.electronAPI.on('event:library:deleteItem', (videoId) => {
+            // const video_id = item.video_id;
             this.nico_grid_obs.trigger("update-item", {
-                id: video_id,
+                id: videoId,
                 props: { saved: false }
             });
         });

@@ -1,8 +1,8 @@
-import { ipcMain, clipboard, shell } from 'electron';
+import { ipcMain, shell } from 'electron';
 import fs from "fs";
-import { getNicoDataFilePaths } from "#lib/nico-data-file.js";
 import { ConvertMP4 } from "#lib/video-converter.js";
-import { NicoVideoData, getPlayDataFromLibrary } from "#lib/nico-data-file.js";
+import { NicoVideoData } from "#lib/nico-data-file.js";
+import { LibraryJsonFiles, LibraryXmlFiles, getPlayDataFromLibrary } from "#lib/librasy-file.js";
 import { Store } from "#lib/store.js";
 import { popupContextMenu } from "#main/util.js";
 
@@ -25,8 +25,7 @@ export function registerLibraryHandlers(library, config, sendMain){
     myIpcMain.handle('library:getItems', async (event) => {
         const items = library.getItems();
         return items.map(item=>{
-            const video_data = new NicoVideoData(item);
-            item.thumb_img = video_data.getThumbImgPath();
+            item.thumb_img = getLibraryThumbImgPath(item);
             return item;
         });
     });
@@ -37,37 +36,15 @@ export function registerLibraryHandlers(library, config, sendMain){
 
     myIpcMain.handle('library:addItem', async (event, item) => {
         await library.addItem(item);
-        sendMain('library:addItem', item);
+        sendMain('event:library:addItem', item);
     });
 
     myIpcMain.handle('library:deleteItem', async (event, videoId) => {
         const item = library.getItem(videoId);
         if(!item){
-            return new Error(`${videoId}が存在しません`);
-        }
-
-        /** @type {string[]} */
-        const paths = getNicoDataFilePaths(item);
-
-        /** @type {string[]} */
-        const exist_paths = [];
-        for (let index = 0; index < paths.length; index++) {
-            const file_path = paths[index];
-            try {
-                await fs.promises.stat(file_path);
-                exist_paths.push(file_path);
-            } catch (error) {
-                // pass
-            }
-        }
-
-        for (let index = 0; index < exist_paths.length; index++) {
-            const file_path = exist_paths[index];
-            try {
-                await shell.trashItem(file_path);
-            } catch (error) {
-                return new Error(`${file_path}のゴミ箱への移動に失敗`);
-            }
+            // 削除済み
+            sendMain('event:library:deleteItem', videoId);
+            return null;
         }
 
         try {
@@ -75,9 +52,71 @@ export function registerLibraryHandlers(library, config, sendMain){
         } catch (error) {
             return new Error(`error: library.delete ${videoId}`);
         }
-        sendMain('library:deleteItem', item);
+
+        /** @type {string[]} */
+        const filePaths = [];
+        if(item.data_type === 'json'){
+            const lf = new LibraryJsonFiles(
+                item.dirpath, item.video_id, 
+                item.common_filename, 'filename',
+                item.thumbnail_size);
+            filePaths.push(
+                lf.thumbImgPath,
+                lf.thumbInfoPath,
+                lf.commentsPath,
+                lf.videoPath);
+        }
+        if(item.data_type === 'xml'){
+            const lf = new LibraryXmlFiles(
+                item.dirpath, item.video_id, item.common_filename, item.video_type);
+            filePaths.push(
+                lf.thumbImgPath,
+                lf.thumbInfoPath,
+                lf.commentsPath,
+                lf.videoPath);
+        }
+        for (const filePath of filePaths) {
+            if (fs.existsSync(filePath)) {
+                try {
+                    await shell.trashItem(filePath);
+                } catch (error) {
+                    return new Error(`${filePath}のゴミ箱への移動に失敗`);
+                }
+            }
+        }
+        sendMain('event:library:deleteItem', item.video_id);
         return null;
     });
+    
+    myIpcMain.handle('library:getLocalThumbnailPath', async (event, videoId) => {
+        const item = library.getItem(videoId);
+        if(!item){
+            return null;
+        }
+        const thumbPath = getLibraryThumbImgPath(item)
+        return thumbPath;
+    })
+
+    /**
+     * 
+     * @param {LibraryItem} item 
+     * @returns {string}
+     */
+    function getLibraryThumbImgPath(item){
+        if(item.data_type === 'json'){
+            const lf = new LibraryJsonFiles(
+                item.dirpath, item.video_id, 
+                item.common_filename, 'filename',
+                item.thumbnail_size);
+            return lf.thumbImgPath;
+        }
+        if(item.data_type === 'xml'){
+            const lf = new LibraryXmlFiles(
+                item.dirpath, item.video_id, item.common_filename, item.video_type);
+            return lf.thumbImgPath;
+        }
+        throw new Error(`not found data_type ${item.data_type}`);
+    }
 
     myIpcMain.handle('library:exists', async (event, videoId) => {
         return library.has(videoId);
@@ -130,21 +169,10 @@ export function registerLibraryHandlers(library, config, sendMain){
     myIpcMain.handle('library:showContextMenu', async (event, videoId) => {
         const cmd = await popupContextMenu(event.sender, [
             {
-                label: 'オンライン再生',
-                command: 'playOnline'
-            },
-            {
-                label: 'separator',
-            },
-            {
-                label: 'URLをコピー',
-                command: 'copyUrl'
+                label: '削除',
+                command: 'delete'
             },
         ]);
-        if(cmd === 'copyUrl'){
-            await clipboard.writeText(videoId);
-            return null;
-        }
         return cmd;
     }); 
 }

@@ -502,7 +502,7 @@ interface LibraryItem {
     dirpath_id: string;
     dirpath: string;
     common_filename: string;
-    thumbnail_size: string;
+    thumbnail_size: 'L'|'S';
     thumb_img : string;
     modification_date: number;
     creation_date: number;

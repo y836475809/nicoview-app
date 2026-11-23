@@ -40,6 +40,41 @@ export default {
             const words = query.split(/\s+/);
             this.filterItems(words); 
         });
+
+        window.electronAPI.on('event:library:addItem', async (_) => { 
+            this.gridTableItems = new Map();
+            const items = await window.electronAPI.invoke('library:getItems');
+            items.sort((a, b) => b.creation_date - a.creation_date );
+            items.forEach(item => {
+                this.gridTableItems.set(item.video_id, item);
+            });
+            /** @type {GridTableItem[]} */
+            const tableRows = items.map((item, index) => {
+                return {
+                    id: item.video_id
+                };
+            });
+            this.update({
+                tableRows: tableRows,
+            });
+        });
+        window.electronAPI.on('event:library:deleteItem', async (_) => { 
+            this.gridTableItems = new Map();
+            const items = await window.electronAPI.invoke('library:getItems');
+            items.sort((a, b) => b.creation_date - a.creation_date );
+            items.forEach(item => {
+                this.gridTableItems.set(item.video_id, item);
+            });
+            /** @type {GridTableItem[]} */
+            const tableRows = items.map((item, index) => {
+                return {
+                    id: item.video_id
+                };
+            });
+            this.update({
+                tableRows: tableRows,
+            });
+        });
         
         this.loadItems();
     },
@@ -65,6 +100,18 @@ export default {
             `再生時間: ${TimeFormat.toTimeString(item.play_time)}`,
         ];
     },
+    getCmdParam(item, target){
+        if(target === 'videoId'){
+            return item.video_id;
+        }
+        if(target === 'title'){
+            return item.title;
+        }
+        if(target === 'thumbnailUrl'){
+            return item.thumb_img;
+        }
+        return '';
+    },
     async onGridContextMenu(id){
         const item = this.gridTableItems.get(id);
         if(!item){
@@ -72,8 +119,11 @@ export default {
         }
         const videoId = item.video_id;
         const cmd = await window.electronAPI.invoke('library:showContextMenu', videoId);
-        if(cmd === 'playOnline'){
-            await window.electronAPI.invoke('player:play',  videoId, true);
+        if(cmd === 'delete'){
+            const ret = await window.electronAPI.invoke('showMsgBox', 'okCancel', '削除しますか？');
+            if(ret){
+                await window.electronAPI.invoke('library:deleteItem',  videoId);
+            }
         }
     },
     async loadItems(){  
@@ -93,6 +143,7 @@ export default {
 
         this.gridTableItems = new Map();
         const items = await window.electronAPI.invoke('library:getItems');
+        items.sort((a, b) => b.creation_date - a.creation_date );
         items.forEach(item => {
             this.gridTableItems.set(item.video_id, item);
         });

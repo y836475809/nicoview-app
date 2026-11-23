@@ -6,7 +6,7 @@ interface ContextMenuItem {
 }
 
 type LibraryCommand 
-  = 'playOnline'|'stack'|'bookmark'|'delete';
+  = 'delete';
 
 type DownloadCommand 
   = 'delete';
@@ -44,6 +44,7 @@ type IpcChannels = {
   'library:updateSearchItems': (event: MainEvent, items: LibrarySearchItem[]) => Promise<void>;
   'library:filter': (event: MainEvent, query: string) => Promise<void>;
   'library:convertToMp4': (event: MainEvent, videoId: string) => Promise<Error|null>;
+  'library:getLocalThumbnailPath': (event: MainEvent, videoId: string) => Promise<string|null>;
 
   'download:showContextMenu': (event: MainEvent, videoId: string) => Promise<DownloadCommand|null>;
   'download:addItem': (event: MainEvent, item: DownloadItem) => Promise<void>;
@@ -110,8 +111,8 @@ type ChannelsReturn<K extends keyof IpcChannels> = ReturnType<IpcChannels[K]>;
 
 
 type onIpcChannels = {
-  'library:addItem': (item: LibraryItem) => void;
-  'library:deleteItem': (item: LibraryItem) => void;
+  'event:library:addItem': (item: LibraryItem) => void;
+  'event:library:deleteItem': (videoId: string) => void;
   'library:filter': (query: string) => void;
   'library:cmdDeleteItem': (videoId: string) => void;
 

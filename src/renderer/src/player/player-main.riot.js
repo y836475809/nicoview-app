@@ -262,10 +262,10 @@ export default {
     /**
      * 
      * @param {ThumbInfo} thumb_info 
-     * @param {CommentItem[]} comments 
+     * @param {CommentChat[]} commentChats 
      * @param {VideoOption} video_option 
      */
-    async play_by_video_data(thumb_info, comments, video_option, func) { 
+    async play_by_video_data(thumb_info, commentChats, video_option, func) { 
         const video = thumb_info.video;
         const play_time_sec = toTimeSec(video.duration);
 
@@ -275,7 +275,7 @@ export default {
             thumbnailURL: video.thumbnailURL,
             online: video_option.is_online
         };
-
+const comments = commentChats.map(c => c.chat);
         this.comment_filter.setComments(comments);
         this.comment_filter.setPlayTime(play_time_sec);
         const filtered_comments = this.comment_filter.getCommnets();          
@@ -326,12 +326,12 @@ export default {
                 return;
             }
             const thumb_info = playData.thumbInfo;
-            const comments = playData.comments;
+            const commentChats = playData.commentChats;
             const video_elem_prop = {
                 src: playData.sourceUrl,
                 type: `video/mp4`,
             };
-            await this.play_by_video_data(thumb_info, comments, video_option, 
+            await this.play_by_video_data(thumb_info, commentChats, video_option, 
                 (filtered_comments)=>{
                     player_obs.trigger("player-video:set-play-data-library", { 
                         video_elem_prop: video_elem_prop,
@@ -375,14 +375,14 @@ export default {
             this.state.dialogEmitter.emit('dialog:update-message', {
                 message: 'Comment取得'
             });
-            const comments = await nicoPlaydata.getComments();
+            const commentChats = await nicoPlaydata.getCommentChats();
             const thumbInfo = await nicoPlaydata.getThumbInfo();
             const video_elem_prop = {
                 src: sourceUrl,
                 type: `video/mp4`,
             };
             this.state.dialogEmitter.emit('dialog:close');
-            await this.play_by_video_data(thumbInfo, comments, video_option, 
+            await this.play_by_video_data(thumbInfo, commentChats, video_option, 
                 (filtered_comments)=>{
                     player_obs.trigger("player-video:set-play-data-online", { 
                         video_elem_prop: video_elem_prop,

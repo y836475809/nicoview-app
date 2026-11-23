@@ -298,14 +298,18 @@ export class NicoPlayData {
         return url; 
     }
 
-    async getComments(){
+    async getCommentChats(){
         if(!this._nico_api){
             throw new Error(`nico_api is null, videoId=${this._videoId}`);
         }
         this._nico_comment = new NicoComment(this._nico_api);
         const comments = await this._nico_comment.getComment();
-        const cnved_comments = NicoDataParser.makeComments(comments);
-        return cnved_comments;
+        comments.sort((a, b) => {
+            if (a.chat.vpos < b.chat.vpos) return -1;
+            if (a.chat.vpos > b.chat.vpos) return 1;
+            return 0;
+        });
+        return comments;
     }
 
     async getThumbInfo(){ 

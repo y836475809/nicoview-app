@@ -187,7 +187,7 @@ export const json_comment = (json_str) => {
 /**
  * 
  * @param {CommentChat[]} chats 
- * @returns {Chat[]}
+ * @returns {CommentChat[]}
  */
 export const makeComments = (chats) => {
     const comments = chats.filter(value => {
@@ -200,12 +200,12 @@ export const makeComments = (chats) => {
         if(!Object.prototype.hasOwnProperty.call(value.chat, "mail")){
             value.chat.mail = "184";
         }
-        return value.chat;
+        return value;
     });
 
     comments.sort((a, b) => {
-        if (a.vpos < b.vpos) return -1;
-        if (a.vpos > b.vpos) return 1;
+        if (a.chat.vpos < b.chat.vpos) return -1;
+        if (a.chat.vpos > b.chat.vpos) return 1;
         return 0;
     });
     return comments;

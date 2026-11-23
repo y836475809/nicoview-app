@@ -526,7 +526,7 @@ interface LibrarySearchItem {
 interface PlayData {
     sourceUrl: string;
     thumbInfo: ThumbInfo;
-    comments: Chat[];
+    commentChats: CommentChat[];
 }
 
 type StoreMap = {

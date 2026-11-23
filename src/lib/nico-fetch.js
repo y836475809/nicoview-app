@@ -33,10 +33,34 @@ const getVideoAudioPairs = (domand) => {
  */
 export const fetchGet = async (url, signal) => {
     const cutomUrl = getCustomUrl(url);
-    return await fetch(cutomUrl, {
-        method: 'GET',
-        signal: signal
-    });
+    try {
+        const res = await fetch(cutomUrl, {
+            method: 'GET',
+            signal: signal
+        });
+        if (!res.ok) {
+            throw new Error(`HTTPError status: ${res.status}`);
+        }
+        return res;
+    } catch (error) {
+        if (error instanceof DOMException) {
+            if (error.name === 'TimeoutError') {
+                throw new Error('TimeoutError');
+            }
+            if (error.name === 'AbortError') {
+                // return;
+            }
+        }
+
+        // 通常のネットワークエラー (TypeError)
+        if (error instanceof TypeError) {
+            throw new Error(`TypeError: ${error.message}`);
+        }
+
+        // その他一般的なエラー
+        const unknownError = /** @type {any} */ (error);
+        throw new Error(`UnknownError: ${unknownError?.message || error}`);
+    }
 };
 
 /**
@@ -53,12 +77,36 @@ export const fetchPost = async (url, headers, json, abort) => {
     const json_str = JSON.stringify(json);
     headers.append('Content-Type', 'application/json');
     headers.append('Content-Length', `${json_str.length}`);
-    return await fetch(cutomUrl, {
-        headers: headers,
-        method: 'POST',
-        body: json_str,
-        signal: abort?.signal
-    });
+    try{
+        const res = await fetch(cutomUrl, {
+            headers: headers,
+            method: 'POST',
+            body: json_str,
+            signal: abort?.signal
+        });
+        if (!res.ok) {
+            throw new Error(`HTTPError status: ${res.status}`);
+        }
+        return res;
+    } catch (error) {
+        if (error instanceof DOMException) {
+            if (error.name === 'TimeoutError') {
+                throw new Error('TimeoutError');
+            }
+            if (error.name === 'AbortError') {
+                // return;
+            }
+        }
+
+        // 通常のネットワークエラー (TypeError)
+        if (error instanceof TypeError) {
+            throw new Error(`TypeError: ${error.message}`);
+        }
+
+        // その他一般的なエラー
+        const unknownError = /** @type {any} */ (error);
+        throw new Error(`UnknownError: ${unknownError?.message || error}`);
+    }
 };
 
 /**

@@ -514,6 +514,8 @@ export class LibraryDB {
      */
     _deleteNoUseProp(props){
         delete props.dirpath; 
+        // TODO
+        delete props.thumb_img; 
     }
 
     /**

@@ -58,7 +58,7 @@ export function getGardTableLogic(){
             return [];
         },
         getDateString(dateNumber){
-            return TimeFormat.toTimeString(dateNumber);
+            return TimeFormat.toDateString(dateNumber);
         },
         getCmdParam(item, target){
             return '';

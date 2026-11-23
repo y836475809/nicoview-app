@@ -4,6 +4,13 @@
   "description": "electron製のニコニコ動画閲覧アプリ",
   "main": "./out/main/main.js",
   "type": "module",
+  "imports": {
+    "#main/*.js": "./src/main/*.js",
+    "#renderer/*.js": "./src/renderer/src/*.js",
+    "#renderer/*.riot": "./src/renderer/src/*.riot",
+    "#lib/*.js": "./src/lib/*.js",
+    "#types/*.js": "./types/*.js"
+  },
   "scripts": {
     "dev": "electron-vite dev -- --dev --mock_server",
     "build": "electron-vite build",

@@ -1,9 +1,7 @@
 import * as cheerio from 'cheerio';
 import { fetchGet, fetchPost } from "#lib/nico-fetch.js";
 import { getWatchURL } from "#lib/nico-url.js";
-import { getQuality } from "#lib/nico-hls-request.js";
 import { fetchContentUrl } from "#lib/nico-fetch.js";
-import * as NicoDataParser from "#lib/nico-data-parser.js";
 
 /**
  * コメント(json)を古いフォーマットに変換する
@@ -29,8 +27,7 @@ const convToLegacyComments = (nv_commnets) => {
  * @returns {CommentChat}
  */
 const convToLegacyComment = (nv_commnet) => {
-    const date = new Date(nv_commnet.postedAt);
-    const date_sec = date.getTime() / 1000;
+    const date_sec = Math.floor(Date.parse(nv_commnet.postedAt) / 1000);
     const cmds = nv_commnet.commands.join(" ");
     return {
         chat: {
@@ -135,7 +132,6 @@ export class NicoAPI {
 
         this._domand = this._api_data.media.domand;
         this._watch_track_id = this._api_data.client.watchTrackId;
-        this._is_max_quality = getQuality(this._domand).is_max_quality;
     }
 
     validate(){
@@ -278,6 +274,7 @@ export class NicoPlayData {
     cancel(){
         this._nico_watch?.cancel();
         this._nico_comment?.cancel(); 
+        this._nicoThumbnail?.cancel();
     } 
 
     async watch(){
@@ -313,7 +310,25 @@ export class NicoPlayData {
     }
 
     async getThumbInfo(){ 
-        const thumb_info = NicoDataParser.json_thumb_info(this._nico_api);
+        if(!this._nico_api){
+            throw new Error(`nico_api is null, videoId=${this._videoId}`);
+        }
+        const thumb_info = this._nico_api.getThumbInfo();
         return thumb_info;
     }
+
+    async getThumbnailUrl(){
+        const largeUrl = this._nico_api?.getVideo()?.largeThumbnailURL;
+        return largeUrl;
+    } 
+
+    async getThumbnailBuffer(){
+        const largeUrl = this._nico_api?.getVideo()?.largeThumbnailURL;
+        if(!largeUrl){
+            throw new Error(`ThumbnailURL is null, videoId=${this._videoId}`);
+        }
+        this._nicoThumbnail = new NicoThumbnail();
+        const body = await this._nicoThumbnail.getThumbImg(largeUrl);
+        return body;
+    } 
 }

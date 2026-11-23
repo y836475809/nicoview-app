@@ -31,6 +31,21 @@ interface DownloadSchedule {
     enable: boolean;
 }
 
+// ダウンロード済みデータ
+interface DownloadedNicoData {
+    thumbInfo: ThumbInfo,
+    thumbnailBuffer: ArrayBuffer,
+    commentChats: CommentChat[],
+    video: {
+        name: string;
+        localManifest: string;
+    };
+    audio: {
+        name: string;
+        localManifest: string;
+    };  
+}
+
 /**
  *  ダウンロード完了時に通達されるダウンロードデータ
  * @typedef {Object} DownloadedItem 
@@ -552,8 +567,8 @@ interface GridTableItem {
     download?: boolean;
 }
 
-interface IpcResult {
-    ok: boolean;
+interface IpcResult<T> {
+    result?: T;
     error?: {
         name: string;
         message: string;

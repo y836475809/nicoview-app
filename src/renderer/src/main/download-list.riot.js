@@ -1,333 +1,279 @@
-import { buttonFormatter } from "@renderer/common/nico-grid-formatter.js";
-import {mountNicoGrid} from "@renderer/common/nico-grid-mount.js";
-import { ScheduledTask } from "@lib/scheduled-task.js";
-import { MyObservable, window_obs } from "@lib/my-observable.js";
-import { logger } from "@lib/logger.js";
+import { NicoDownloader } from "#lib/nico-downloader.js";
+import { ScheduledTask } from "#lib/scheduled-task.js";
+import { logger } from "#lib/logger.js";
 
-import DownloadSchedule from '@renderer/main/download-schedule.riot';
-import NicoGrid from '@renderer/common/nico-grid.riot';
+import VirtualGridTable from '#renderer/common/virtual-grid-table.riot';
+import DownloadSchedule from '#renderer/main/download-schedule.riot';
 
-/** @type {MyObservable} */
-const main_obs = window_obs;
+import { getGardTableLogic } from '#renderer/common/logic.js';
+const gridTableLogic = getGardTableLogic();
 
-const DownloadState = Object.freeze({
-    wait: 0,
-    downloading: 1,
-    complete: 2,
-    error: 3
-});
-
+/** @type {Map<DownloadState, string>} */
 const message_map = new Map([
-    [DownloadState.wait, "待機"],
-    [DownloadState.downloading, "ダウンロード中"],
-    [DownloadState.complete, "ダウンロード完了"],
-    [DownloadState.error, "ダウンロード失敗"],
+    ['wait', '待機'],
+    ['downloading', 'ダウンロード中'],
+    ['complete', 'ダウンロード完了'],
+    ['error', 'ダウンロード失敗'],
+    ['skip', 'スキップ'],
+    ['cancel', 'キャンセル']
 ]);
 
-const nico_grid_name = "download-nico-grid";
-
+/** @type {DownloadViewComponent} */
 export default {
-    components: {
-        'download-schedule': DownloadSchedule,
-        'nico-grid': NicoGrid,
-    },
-
-    state:{
+    ...gridTableLogic,
+    
+    state: {
         dl_disabled:"",
+        schedule: {
+            hour: -1,
+            minute: -1,
+            enable: false
+        },
+        ...gridTableLogic.state
     },
 
-    /** @type {MyObservable} */
-    obs_schedule:null,
+    components: {
+        'virtual-grid-table': VirtualGridTable,
+        'download-schedule': DownloadSchedule,
+    },
 
-    /** @type {DownloadSchedule} */
-    download_schedule:null,
+    nicoDownloader: null,
 
     /** @type {ScheduledTask} */
-    scheduled_task:null,
+    scheduled_task: new ScheduledTask(),
 
     downloading: false,
-    cancel_download:false,
+    isCancel: false,
+
+    stateMessageMap: new Map(),
     
-    async onBeforeMount() {
-        this.obs_schedule = new MyObservable();
-
-        // main_obs.on("download:add-download-items", async (items) => {
-        //     await this.addDownloadItems(items);
-        // });
-
-        main_obs.on("download:delete-download-items", async (video_ids) => {
-            await this.deleteDownloadItems(video_ids);
-        });
-
-        const infoFormatter = (id, value, data)=> {
-            const video_id = data.video_id;
-            return `ID: ${video_id}`;
-        }; 
-        const htmlFormatter = (id, value, data)=> {
-            const msg = message_map.get(value);
-            const class_value = state==DownloadState.complete?
-                'class="download-state-complete"':"";
-            const content = `<div ${class_value}>${msg}</div><div>${data.progress}</div>`;
-            return content;
-        };
-        const columns = [
-            {id: "thumb_img", name: "サムネイル", width: 130},
-            {id: "title", name: "名前"},
-            {id: "command", name: "操作",  
-                ft: buttonFormatter.bind(this,["play", "stack", "bookmark"])},
-            {id: "info", name: "情報", ft: infoFormatter},
-            {id: "state", name: "状態", ft: htmlFormatter}
-        ];
-        /** @type {NicoGridOptions} */
-        const options = {
-            view_margin_num: 10,
-            sort_param: {
-                id: "",
-                asc: true,
-                enable: false
+    onBeforeMount() {
+        window.electronAPI.on('download:addItem', async (item) => {
+            if(!this.gridTableItems.has(item.video_id)){
+                await this.addDownloadItem(item);
             }
-        };
-        this.nico_grid_obs = new MyObservable();
-        this.nico_grid_obs.on("state-changed", async (args) => {
-            const { state } = args;
-            // await myapi.ipc.Config.set(nico_grid_name, state);
-            await window.electronAPI.invoke('config:set', 'download_nico_grid', state);
-        });
-        this.nico_grid_obs.on("db-cliecked", async (args) => {
-            const { data } = args;
-            // Command.play(data, false);
-        });
-        this.nico_grid_obs.on("cmd", async (args) => {
-            const { cmd_id, data } = args;
-            if(cmd_id == "play"){
-                // Command.play(data, false);
-            }
-            if(cmd_id == "stack"){
-                // Command.addStackItems(main_obs, [data]);
-            }
-            if(cmd_id == "bookmark"){
-                // Command.addBookmarkItems(main_obs, [data]);
-            }
-        });
-        this.nico_grid_obs.on("show-contexmenu", async () => {
-            const items = await this.nico_grid_obs.triggerReturn("get-selected-data-list");
-            if(items.length==0){
-                return;
-            }
-            const videoId = items[0].video_id;
-            const cmd = await window.electronAPI.invoke('download:showContextMenu', videoId);
-            if(cmd === 'delete'){
-                 await this.deleteDownloadItems([videoId]);
-            }
-            // const menu_id = await myapi.ipc.popupContextMenu("download", {items});
-            // if(!menu_id){
-            //     return;
-            // }
-            // if(menu_id=="delete"){
-            //     const ret = await myapi.ipc.Dialog.showMessageBoxOkCancel({
-            //         type: "info",
-            //         message: "削除しますか?"
-            //     });
-            //     if(!ret){
-            //         return;
-            //     }
-            //     const video_ids = items.map(value => {
-            //         return value.video_id;
-            //     });
-            //     await this.deleteDownloadItems(video_ids);
-            // }
-        });
-        const state = (await window.electronAPI.invoke('config:get')).download_nico_grid;
-        if(state.columns.length === 0){
-            state.columns = columns.map(col => {
-                return {id:col.id, width:100};
-            });
-        }
-        const gridData =mountNicoGrid(`#${nico_grid_name}`, state, this.nico_grid_obs, columns, options);
-        this.update({
-            gridData:gridData
-        });
-        
+        }); 
     },
-    async onMounted() {
-        this.download_schedule = (await window.electronAPI.invoke('config:get')).download.schedule;
-        this.obs_schedule.trigger("set-params", this.download_schedule);
-        this.obs_schedule.on("change-params", async (args) => {
-            /** @type {{date:{hour:number, minute:number}, enable:boolean}} */
-            const { date, enable } = args;
-            const downloadConfig = (await window.electronAPI.invoke('config:get')).download;
-            downloadConfig.schedule.date = date;
-            downloadConfig.schedule.enable = enable;
-            await window.electronAPI.invoke('config:set', 'download', downloadConfig);
-
-            this.download_schedule.date = date;
-            this.download_schedule.enable = enable;
-
-            if(enable==true){
-                this.scheduled_task.stop();
-                this.scheduled_task = new ScheduledTask(this.download_schedule.date, this.startDownload);
-                this.scheduled_task.start();
-            }else{
-                this.scheduled_task.stop();
-            }
-        });
-
-        try {
-            const items = await window.electronAPI.invoke('download:getItems');
-            const dl_items = items.map(value=>{
-                const dl_item = Object.assign({...value});
-                Object.assign(dl_item, {
-                    progress: ""
-                });
-                return dl_item;
-            });
-            this.nico_grid_obs.triggerReturn("set-data", {
-                key_id: "video_id",
-                items: dl_items
-            });
-            
-        } catch (error) {
-            logger.error("download item load error: ", error);
-            await window.electronAPI.invoke(
-                'showErrorMsgBox', `ダウンロードリストの読み込み失敗\n${error.message}`);
+    onMounted() {
+        this.initSchedule();
+        this.initGridTable();
+        this.loadItems();
+    },
+    async onGridContextMenu(id){
+        const item = this.gridTableItems.get(id);
+        if(!item){
+            return;
         }
-
-        this.scheduled_task = new ScheduledTask(this.download_schedule.date, this.startDownload);
-        if(this.download_schedule.enable==true){
+        const videoId = item.video_id;
+        const cmd = await window.electronAPI.invoke('download:showContextMenu', videoId);
+        if(cmd === 'delete'){
+            const ret = await window.electronAPI.invoke('showMsgBox', "okCancel", '削除しますか?');
+            if(ret){
+                await this.deleteDownloadItem(videoId);
+            }
+        }
+    },
+    async initSchedule(){
+        const schedule = (await window.electronAPI.invoke('config:get')).download.schedule;
+        this.update({
+            schedule: schedule
+        });
+        this.scheduled_task.setParams(schedule.hour, schedule.minute, this.startDownload)
+        if(schedule.enable){
             this.scheduled_task.start();
         }
+    },
+    async onChangeSchedule(hour, minute, enable){
+        const downloadConfig = (await window.electronAPI.invoke('config:get')).download;
+        downloadConfig.schedule = {
+            hour: hour,
+            minute: minute,
+            enable: enable
+        };
+        await window.electronAPI.invoke('config:set', 'download', downloadConfig);
 
-        window.electronAPI.on('download:addItem', async (item) => {
-             await this.addDownloadItems([item]);
-        });
+        this.state.schedule = {
+            hour: hour,
+            minute: minute,
+            enable: enable
+        };
 
-        window.electronAPI.on('download:DownloadProgress', async (videoId, state, message) => {
-            this.nico_grid_obs.trigger("update-item", {
-                id: videoId,
-                props:{
-                    progress: `${message}`,  
-                    state: state
-                }
-            });
-        });
-        window.electronAPI.on('download:DownloadResult', async (videoId, result, message) => {
-            let msg = `終了: 画質${result.reason}`;
-            if(result === 'skip'){
-                msg = `スキップ: ${result.reason}`; 
-            }
-            if(result === 'error'){
-                msg = `エラー: ${result.reason.message}`;
-                logger.debug(`download video_id=${videoId}: `, msg);
-            }
-            if(result === 'cancel'){
-                msg = `キャンセル}`; 
-            }
-            this.nico_grid_obs.trigger("update-item", {
-                id: videoId,
-                props:{
-                    progress: msg, 
-                    state: result
-                }
-            });
+        if(enable){
+            this.scheduled_task.stop();
+            this.scheduled_task.setParams(hour, minute, this.startDownload)
+            this.scheduled_task.start();
+        }else{
+            this.scheduled_task.stop();
+        }
+    },
+
+    getGridItemInfos(id){
+        const item = this.gridTableItems.get(id);
+        if(!item){
+            return [];
+        }
+        return [
+            `動画ID: ${item.video_id}`,
+        ];
+    },
+
+    getDownloadState(id){
+        const item = this.gridTableItems.get(id);
+        if(!item){
+            return '';
+        }
+        const state = item.state;
+        const msg = message_map.get(state);
+        if(!msg){
+            return '';
+        }
+        const p = this.stateMessageMap.get(id);
+        if(p){
+            return msg + ":" + p;
+        }
+        return msg;
+    },
+    /**
+     * 
+     * @param {string} videoId 
+     * @param {string} messgae 
+     * @param {DownloadState} state 
+     */
+    updateDownloadState(videoId, messgae, state){
+        this.stateMessageMap.set(videoId, messgae);
+        const item = this.gridTableItems.get(videoId);
+        if(item){
+            item.state = state;
+            this.update();
+        }
+    },
+
+    initGridTable(){
+        /** @type {GridTableColumn[]} */
+        const columns = [
+            { key: 'thumbImg', label: 'サムネイル', width: 200 },
+            { key: 'title', label: '名前', width: 200 },
+            { key: 'command', label: '操作', width: 100 },
+            { key: 'info', label: '情報', width: 100 },
+            { key: 'state', label: '状態', width: 100 },
+        ];
+        this.update({
+            columns: columns,
         });
     },
-    async cancelDownload() {
-        await window.electronAPI.invoke('download:cancelDownload');
+    async loadItems(){
+        const items = await window.electronAPI.invoke('download:getItems');
+        this.gridTableItems = new Map();
+        items.forEach(item => {
+            this.gridTableItems.set(item.video_id, item);
+        });
+        
+        /** @type {GridTableItem[]} */
+        const tableRows = [];
+        for (const item of items) {
+            tableRows.push({
+                id: item.video_id,
+            });
+        }
+        this.update({
+            tableRows: tableRows,
+        });
     },
-    async onclickStartDownload(e) { // eslint-disable-line no-unused-vars
+    async onclickStartDownload(e) {
         this.scheduled_task.stop();
 
         await this.startDownload();
 
-        if(this.download_schedule.enable==true){
+        if(this.state.schedule.enable){
             this.scheduled_task.start();
         }
     },
-    onclickStopDownload(e) { // eslint-disable-line no-unused-vars
-        this.cancelDownload();
-        this.cancel_download = true;
+    onclickStopDownload(e) {
+        this.nicoDownloader?.cancel();
+        this.isCancel = true;
     },
     async onclickClearDownloadedItems() {
-        await this.clearDownloadItems(DownloadState.complete);
+        await this.clearDownloadItems();
     },
     async onChangeDownloadItem() {
-        /** @type {RegDownloadItem[]} */
-        const grid_data = await this.nico_grid_obs.triggerReturn("get-items");
-        const items = grid_data.map(value => {
-            let state = DownloadState.complete;
-            if(value.state !== DownloadState.complete){
-                state = DownloadState.wait;
+        /** @type {DownloadItem[]} */
+        const items = [];
+        for (const [videoId, item] of this.gridTableItems) {
+            /** @type {DownloadState} */
+            let state = 'complete';
+            if(item.state !== 'complete'){
+                state = 'wait';
             }
-            return {
-                thumb_img: value.thumb_img,
-                video_id: value.video_id,
-                title: value.title,
+            items.push({
+                thumb_img: item.thumb_img,
+                video_id: videoId,
+                title: item.title,
                 state: state
-            };
-        });
+            });
+        }
         await window.electronAPI.invoke('download:saveItems', items);
     },
     /**
      * 
-     * @param {{video_id:string, title:string, thumb_img:string}[]} items 
+     * @param {DownloadItem} item 
      */
-    async addDownloadItems(items) {
-        for(const item of items){
-            /** @type {RegDownloadItem[]} */
-            const dv_items = await this.nico_grid_obs.triggerReturn("get-items");
-            const fd_item = dv_items.find(value=>{
-                return value.video_id == item.video_id;
-            });
-            if(fd_item===undefined){
-                item["state"] = DownloadState.wait;
-                item["progress"] = "";
-                await this.nico_grid_obs.triggerReturn("add-items", {
-                    items: [item]
-                });
-            }else{
-                await this.nico_grid_obs.triggerReturn("delete-items", {
-                    ids: [fd_item.video_id]
-                });
-                fd_item["state"] = DownloadState.wait;
-                fd_item["progress"] = "";
-                await this.nico_grid_obs.triggerReturn("add-items", {
-                    items: [fd_item]
-                });
-            }
-        }
-
+    async addDownloadItem(item) {
+        this.gridTableItems.set(item.video_id, item);
+        this.state.tableRows.push({
+            id: item.video_id
+        });
+        this.updateDownloadState(item.video_id, '', 'wait');
         await this.onChangeDownloadItem(); 
     },
     /**
      * 
-     * @param {string[]} video_ids 
+     * @param {string} videoId
      */
-    async deleteDownloadItems(video_ids) {
+    async deleteDownloadItem(videoId) {
         if(this.downloading){
             await window.electronAPI.invoke(
                 'showErrorMsgBox' ,`ダウンロード中`);
-        }else{
-            await this.nico_grid_obs.triggerReturn("delete-items", {
-                ids: video_ids
-            });
+            return;
         }
-        const videoId = video_ids[0];
-        window.electronAPI.invoke('download:deleteMark', videoId);
+
+        this.gridTableItems.delete(videoId);
+        const tableRows = this.state.tableRows.filter(row => {
+            return row.id !== videoId;
+        })
+        this.update({
+            tableRows: tableRows
+        });
+
+        window.electronAPI.invoke('download:deleteItem', videoId);
         await this.onChangeDownloadItem();
     },
-    /**
-     * 
-     * @param {number} state 
-     */
-    async clearDownloadItems(state) {
-        const items = await this.nico_grid_obs.triggerReturn("get-items");
-        const del_ids = items.filter(item => {
-            return item.state === state;
-        }).map(item => {
-            return item.video_id;
-        });
-        await this.nico_grid_obs.triggerReturn("delete-items", {
-            ids: del_ids
+
+    async clearDownloadItems() {
+        if(this.downloading){
+            await window.electronAPI.invoke(
+                'showErrorMsgBox' ,`ダウンロード中`);
+            return;
+        }
+
+        const tableRows = [...this.state.tableRows];
+        const delRows = [];
+        const restRows = [];
+        for (const row of tableRows) {
+            const item = this.gridTableItems.get(row.id);
+            if(item){
+                if(item.state === 'complete'){
+                    delRows.push(row);
+                }else{
+                    restRows.push(row);
+                }
+            }
+        }
+        for (const delRow of delRows) {
+            const videoId = delRow.id;
+            this.gridTableItems.delete(videoId);
+        }
+        this.update({
+            tableRows: restRows
         });
         await this.onChangeDownloadItem();
     },
@@ -343,69 +289,72 @@ export default {
                 break;
             }
             await new Promise(resolve => setTimeout(resolve, 1000));
-            this.nico_grid_obs.trigger("update-item", {
-                id: video_id,
-                props:{
-                    progress: `待機中 ${index}秒`, 
-                    state: DownloadState.wait
-                }
-            });
+            this.updateDownloadState(video_id, `待機中 ${index}秒`, 'wait');
         }   
     },
     async startDownload() {
-        const wait_time = 10;
+        if(this.downloading){
+            await window.electronAPI.invoke(
+                'showErrorMsgBox' ,`ダウンロード中`);
+            return;
+        }
+        const wait_time = 1;
 
         /** @type {string} */
-        let video_id = null;
+        let video_id = '';
         try {
-            this.cancel_download = false;
-            /** @type {RegDownloadItem[]} */
-            const donwload_items = await this.nico_grid_obs.triggerReturn("get-items");
-            for(const item of donwload_items){
-                if(item.state == DownloadState.complete){
+            this.isCancel = false;
+            for (const [videoId, item] of this.gridTableItems) {
+                video_id = videoId;
+                if(item.state === 'complete'){
                     continue;
                 }
-                if(item.state == DownloadState.downloading){
-                    continue;
-                }
-
-                video_id = item.video_id;
-                await this.wait(wait_time, video_id, async ()=>{ 
-                    const has_item = await this.nico_grid_obs.triggerReturn("has-item", {
-                        id: video_id
-                    });
-                    return this.cancel_download || !has_item;
+                await this.wait(wait_time, videoId, async ()=>{ 
+                    return this.isCancel;
                 });
-                const has_item = await this.nico_grid_obs.triggerReturn("has-item", {
-                    id: video_id
-                });
-                if(!has_item){
-                    continue;
-                }
-                if(this.cancel_download){
-                    this.nico_grid_obs.trigger("update-item", {
-                        id: video_id,
-                        props:{
-                            progress: "キャンセル", 
-                            state: DownloadState.wait
-                        }
-                    });
+                if(this.isCancel){
+                    this.updateDownloadState(video_id, 'キャンセル', 'wait');
                     break;
                 }
+
                 this.downloading = true;
-                await window.electronAPI.invoke('download:startDownload', video_id);
-                await this.onChangeDownloadItem();
-                this.downloading = false;
+
+                this.nicoDownloader = new NicoDownloader();
+                const result = await this.nicoDownloader.download(video_id, (message) => {
+                    this.updateDownloadState(
+                        video_id, message, 'downloading');
+                });
+                if(result.state === 'complete'){
+                    this.updateDownloadState(
+                        video_id, result.message, result.state);
+                    if(!result.libraryItem){
+                        throw new Error(`ライブラリ項目の取得失敗: ${video_id}`);
+                    }
+                    await this.onChangeDownloadItem();
+                    await window.electronAPI.invoke('library:addItem', result.libraryItem);
+                }
+                if(result.state === 'skip'){
+                    this.updateDownloadState(
+                        video_id, result.message, result.state);
+                }else if(result.state === 'cancel'){
+                    this.updateDownloadState(
+                        video_id, 'ユーザーキャンセル', result.state);
+                    break;
+                }else if(result.state === 'error'){
+                    this.updateDownloadState(
+                        video_id, result.message, result.state);
+                    break;
+                }
+                // await this.onChangeDownloadItem();     
             }
-        } catch (error) {
-            logger.error(`download video_id=${video_id}: `, error);
-            await myapi.ipc.Dialog.showMessageBoxOK({
-                type: "error",
-                message: error.message
-            });
-        } finally {
-            this.event_em.emit("download-end");
             this.downloading = false;
-        }    
+        } catch (error) {
+            const unknownError = /** @type {Error} */ (error);
+            this.updateDownloadState(video_id, unknownError.message, 'error');
+            logger.error(`download video_id=${video_id}: `, error);
+            await window.electronAPI.invoke('showErrorMsgBox', `${unknownError.message}:${unknownError.stack}`);
+        } finally {
+           this.downloading = false;
+        }
     }
 };

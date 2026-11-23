@@ -45,6 +45,11 @@
             padding: 3px;
             background-color: #7fbfff;
         }
+
+        .virtual-grid-container {
+            width: 100%;
+            height: calc(100% - var(--control-height));
+        }
     </style>
 
     <div class="download-control-container">
@@ -52,12 +57,59 @@
         <button class="download-button stop" onclick={onclickStopDownload}>停止</button>
         <button class="download-button clear" title="ダウンロード済みをクリア" onclick={onclickClearDownloadedItems}>クリア</button>
         <div class="schedule-container center-v">
-            <download-schedule obs={obs_schedule}></download-schedule>
+            <template if={ state.schedule.hour >= 0 }>
+                <download-schedule
+                    schedule={state.schedule}
+                    on-change-schedule={onChangeSchedule}>
+                </download-schedule>
+            </template>
         </div>
     </div>
-    <div class="download-grid-container">
-        <nico-grid if={state.gridData} ...{state.gridData}></nico-grid>
-    </div>    
+    <template if={ state.columns.length > 0 }>
+        <div class="virtual-grid-container">
+            <virtual-grid-table
+                on-context-menu={ onGridContextMenu }
+                rows={ state.tableRows }
+                columns={ state.columns }
+                row-height={ 150 }
+                buffer-count={ 5 }
+                scroll-pos-reset={ false }>
+                <template slot="cell">
+                    <template if={ column.key === "thumbImg" }>
+                        <img src={ getGridItem(row.id).thumb_img } class="sample-img"/>
+                    </template>
+                    <template if={ column.key === "title" }>
+                        { getGridItem(row.id).title }
+                    </template>
+                    <template if={ column.key === "command" }>
+                        <div style="display:flex; flex-wrap: wrap;">
+                            <button each={ cmd in [
+                                {action: "play", title:"再生", icon:"fas fa-play"},
+                                {action: "playOnline", title:"オンラインで再生", icon:"fa-solid fa-circle-play"},
+                                {action: "stack", title:"後で見る", icon:"fas fa-stream"},
+                                {action: "bookmark", title:"ブックマーク", icon:"fas fa-bookmark"},
+                                {action: "copyVideoUrl", title:"動画urlをコピー", icon:"fas fa-copy"},
+                            ]} class="center-hv nico-grid-button" 
+                                title={cmd.title} 
+                                onclick={ () => cmdButtonClick(row.id, cmd.action) }>
+                                <i class={cmd.icon}></i>
+                            </button>
+                        </div>
+                    </template>
+                    <template if={ column.key === "info" }>
+                        <div style="display:flex; flex-direction:column; margin-bottom:10px;">
+                            <div each={ info in getGridItemInfos(row.id) } >
+                                {info}
+                            </div>
+                        </div>
+                    </template>
+                    <template if={ column.key === "state" }>
+                        { getDownloadState(row.id) }
+                    </template>
+                </template>
+            </virtual-grid-table>
+        </div>
+    </template>
     <script>
         import logic from './download-list.riot.js';
         export default logic;

@@ -78,6 +78,9 @@ export default {
         window.electronAPI.on('download:deleteItem', async (videoId) => {
             this.updateDownloadBadge();
         });
+        window.electronAPI.on('event:library:addItem', async (item) => {
+            this.updateDownloadBadge();
+        });
 
         main_obs.on("main:select-page", (
             /** @type {string} */ page_name)=>{

@@ -62,7 +62,12 @@ export default {
             if(online){
                 await this.playVideoOnline(videoId, time, false);
             }else{
-                await this.playVideoItem(videoId, time);
+                const exists = await window.electronAPI.invoke('library:exists', videoId);
+                if(exists){
+                    await this.playVideoItem(videoId, time);
+                }else{
+                    await this.playVideoOnline(videoId, time, false);
+                }
             }
         });
 
@@ -275,7 +280,7 @@ export default {
             thumbnailURL: video.thumbnailURL,
             online: video_option.is_online
         };
-const comments = commentChats.map(c => c.chat);
+        const comments = commentChats.map(c => c.chat);
         this.comment_filter.setComments(comments);
         this.comment_filter.setPlayTime(play_time_sec);
         const filtered_comments = this.comment_filter.getCommnets();          

@@ -52,16 +52,11 @@ type IpcChannels = {
   'download:getItems': (event: MainEvent) => Promise<DownloadItem[]>;
   'download:saveItems': (event: MainEvent, items: DownloadItem[]) => Promise<void>;
   'download:getMarkedIds': (event: MainEvent) => Promise<string[]>;
-  'download:startDownload': (event: MainEvent, videoId: string) => Promise<DownloadResult>;
-  'download:cancelDownload': (event: MainEvent) => Promise<void>;
-  
-  'download:saveHlsMedia': (event: MainEvent, url: string, filename: string) => Promise<IpcResult>;
-  'download:saveHlsManifest': (event: MainEvent, filename: string, manifest: string) => Promise<IpcResult>;
-  'download:existsFFmpeg': (event: MainEvent) => Promise<boolean>;
-  'download:hlsToMp4': (event: MainEvent, 
-      videoManifestFilename: string, 
-      audioManifestFilename: string,
-      mp4Filename: string) => Promise<IpcResult>;
+
+  'download:setupDownloadDir': (event: MainEvent) => Promise<IpcResult<boolean>>;
+  'download:saveHls': (event: MainEvent, url: string, filename: string) => Promise<IpcResult<boolean>>;
+  'download:existsFFmpeg': (event: MainEvent) => Promise<IpcResult<boolean>>;
+  'download:saveDownloadFiles': (event: MainEvent, data: DownloadedNicoData) => Promise<IpcResult<LibraryItem>>;
 
   'history:addItem': (event: MainEvent, item: HistoryItem) => Promise<void>;
   'history:getItems': (event: MainEvent) => Promise<HistoryItem[]>;
@@ -118,7 +113,6 @@ type onIpcChannels = {
 
   'download:addItem': (item: DownloadItem) => void;
   'download:deleteItem': (videoId: string) => void;
-  'download:DownloadProgress': (videoId: string, state: DownloadState, message: string) => Promise<void>;
   
   'mylist:loadPage': (mylistId: string) => void;
 

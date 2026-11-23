@@ -1,9 +1,17 @@
 
 export class ScheduledTask {
-    constructor(date, execution){
-        this.scheduled_date = date;
-        this.execution = execution;
+    constructor(){
+        this.hour = 0;
+        this.minute = 0;
+        /** @type {() => Promise<void>} */
+        this.execution = () => Promise.resolve();
         this.timer = null;
+    }
+
+    setParams(hour, minute, execution){
+        this.hour = hour;
+        this.minute = minute;
+        this.execution = execution;
     }
 
     start(){
@@ -31,7 +39,7 @@ export class ScheduledTask {
         const date = new Date();
         date.setTime(date.getTime() - this._toMsec(0, date.getTimezoneOffset(), 0));
 
-        const sc_msec = this._toMsec(this.scheduled_date.hour, this.scheduled_date.minute, 0);
+        const sc_msec = this._toMsec(this.hour, this.minute, 0);
         const utc_msec = this._toMsec(date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds());
         const rest = sc_msec - utc_msec;
         if(rest<=0){

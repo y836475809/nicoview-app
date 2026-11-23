@@ -1,3 +1,4 @@
+import { NicoDownloader } from '#lib/nico-downloader.js';
 import { NicoSearch } from '#lib/nico-search.js';
 import { DialogEmitter } from './events.js';
 
@@ -181,9 +182,10 @@ global {
     } & GridTableLogicState;
     type DownloadViewBase = import('riot').RiotComponent<{}, DownloadViewState>;
     interface DownloadViewCustom extends DownloadViewBase, GridTableLogic<DownloadItem> {
+        nicoDownloader: NicoDownloader|null;
         scheduled_task: ScheduledTask;
         downloading: boolean;
-        cancel_download: boolean;
+        isCancel: boolean;
         stateMessageMap: Map<string, string>;
 
         onGridContextMenu(id: string): Promise<void>;
@@ -193,7 +195,6 @@ global {
         updateDownloadState(videoId: string, messgae: string, state: DownloadState): void;
         initGridTable(): void;
         loadItems(): Promise<void>;
-        cancelDownload(): Promise<void>;
         onclickStartDownload(e: Event): Promise<void>;
         onclickStopDownload(e: Event): void;
         onclickClearDownloadedItems(): void;

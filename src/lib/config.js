@@ -118,10 +118,8 @@ export class Config {
             download: {
                 dir: null,
                 schedule: {
-                    date: {
-                        hour: 5,
-                        minute: 0,
-                    },
+                    hour: 5,
+                    minute: 0,
                     enable: false,
                 },
                 wait_time: 10,

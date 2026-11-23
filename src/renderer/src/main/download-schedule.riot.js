@@ -1,11 +1,6 @@
 
 export default {
     /**
-     * @type {MyObservable}
-     */
-    obs:null,
-
-    /**
      * @type {number[]}
      */
     hours:[],
@@ -14,30 +9,23 @@ export default {
      * @type {number[]}
      */ 
     minutes:[],
+
     onBeforeMount(props) {
-        this.obs = props.obs;
-        
         for (let index = 0; index < 24; index++) {
             this.hours.push(index);
         }
         for (let index = 0; index < 60; index++) {
             this.minutes.push(index);
         }
-
-        /**
-         * @param {number} args
-         */
-        this.obs.on("set-params", (args)=>{
-            /** @type {{date:{hour:number, minute:number}, enable:boolean}} */
-            const { date, enable } = args;
-            const { h_elm, m_elm, ck_elm } = this.getParamElms();
-                        
-            h_elm.options[date.hour].selected = true;
-            m_elm.options[date.minute].selected = true;
-            ck_elm.checked = enable;
-
-            this.changeEnable(enable);
-        });
+    },
+    onMounted(props) {
+        const schedule = props.schedule;
+        const { h_elm, m_elm, ck_elm } = this.getParamElms();
+                    
+        h_elm.options[schedule.hour].selected = true;
+        m_elm.options[schedule.minute].selected = true;
+        ck_elm.checked = schedule.enable;
+        this.changeEnable(schedule.enable);
     },
     /**
      * 
@@ -81,10 +69,6 @@ export default {
         const enable = ck_elm.checked;
 
         this.changeEnable(enable);
-
-        this.obs.trigger("change-params", { 
-            date: { hour: hour, minute: minute },
-            enable: enable
-        });
+        this.props.onChangeSchedule(hour, minute, enable);
     }
 };

@@ -54,7 +54,7 @@ export default {
             }
             this.update();  
         });
-        window.electronAPI.on('library:addItem', async (item) => {
+        window.electronAPI.on('event:library:addItem', async (item) => {
             for (const row of this.state.tableRows) {
                 if(row.id === item.video_id){
                     row.saved = true;
@@ -62,15 +62,15 @@ export default {
             }
             this.update();
         });
-        window.electronAPI.on('library:deleteItem', async (item) => {
+        window.electronAPI.on('event:library:deleteItem', async (videoId) => {
             for (const row of this.state.tableRows) {
-                if(row.id === item.video_id){
+                if(row.id === videoId){
                     row.saved = false;
                 }
             }
             this.update();
         });
-        window.electronAPI.on('history:addItem', async (item) => {
+        window.electronAPI.on('event:history:addItem', async (item) => {
             await this.addData(item);
         });
     },
@@ -92,12 +92,22 @@ export default {
         this.loadItems();
     },
     async addData(item) {
+        const thumbPath = await window.electronAPI.invoke('library:getLocalThumbnailPath', item.video_id);
+        if(thumbPath){
+            item.thumb_img = thumbPath;
+        }
         this.gridTableItems.set(item.video_id, item);
 
         const videoId = item.video_id;
         const saved = await window.electronAPI.invoke('library:exists', videoId);
         const videoIds = await window.electronAPI.invoke('download:getMarkedIds');
         const download = videoIds.includes(videoId);
+        
+        const index = this.state.tableRows.findIndex(row => row.id == videoId);
+        if(index < 0){
+            return;
+        }
+        this.state.tableRows.splice(index, 1);
         this.state.tableRows.unshift({
             id: item.video_id,
             saved: saved,
@@ -111,9 +121,13 @@ export default {
         try {
             const items = await window.electronAPI.invoke('history:getItems');
             this.gridTableItems = new Map();
-            items.forEach(item => {
+            for (const item of items) {
+                const thumbPath = await window.electronAPI.invoke('library:getLocalThumbnailPath', item.video_id);
+                if(thumbPath){
+                    item.thumb_img = thumbPath;
+                }
                 this.gridTableItems.set(item.video_id, item);
-            });
+            }
             const videoIds = await window.electronAPI.invoke('download:getMarkedIds');
 
             /** @type {GridTableItem[]} */

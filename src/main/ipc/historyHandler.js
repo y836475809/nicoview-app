@@ -36,6 +36,6 @@ export async function registerHistoryHandlers(config, sendMain){
         const items = history.getData();
         store.setItems(name, items);
         await store.save("history");
-        sendMain('history:addItem', item);
+        sendMain('event:history:addItem', item);
     });
 }

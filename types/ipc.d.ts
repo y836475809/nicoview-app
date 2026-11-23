@@ -121,7 +121,7 @@ type onIpcChannels = {
   
   'mylist:loadPage': (mylistId: string) => void;
 
-  'history:addItem': (item: HistoryItem) => void;
+  'event:history:addItem': (item: HistoryItem) => void;
 
   'stack:additem': (item: StackItem) => void;
   'bookmark:additem': (item: BookmarkItem) => void;

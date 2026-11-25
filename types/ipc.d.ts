@@ -14,9 +14,7 @@ type DownloadCommand
 type PlayerCommand 
   = 'stack'|'bookMark'|'bookMarkTime'|'download'|'reload';
 
-type ListViewCommand
-  = 'itemMoveUp1'|'itemMoveUp5'|'itemMoveTop'|
-    'itemMoveDown1'|'itemMoveDown5'|'itemMoveBottom';
+type ListViewCommand = 'toggleMark';
 
 type DownloadDir = 'data'|'HlsTmp';
 

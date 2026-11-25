@@ -46,29 +46,6 @@ export default {
         'modal-dialog': ModalDialog
     },
 
-    getItemicon(item){
-        const search_target = item.search_target;
-        if(search_target == "keyword"){
-            return "fas fa-ellipsis-h item-icon";
-        }
-        if(search_target == "tag"){
-            return "fas fa-tag fa-lg item-icon";
-        }
-        return 'fas fa-square item-icon';
-    },
-    async listItemClick(index){
-        const item = this.state.parentItems[index];
-        this.setNicoSearchParams(item);
-
-        // reset 1page
-        const pagination = {...this.state.pagination};
-        pagination.currentPageNum = 1;
-        this.update({
-            pagination: pagination
-        });
-        await this.search();
-    },
-
     getGridItemInfos(id){
         const item = this.gridTableItems.get(id);
         if(!item){
@@ -228,6 +205,33 @@ export default {
             this.update(); 
         });
 
+        this.listActions.click = (index) => {
+            const item = this.state.parentItems[index];
+            this.setNicoSearchParams(item);
+
+            // reset 1page
+            const pagination = {...this.state.pagination};
+            pagination.currentPageNum = 1;
+            this.update({
+                pagination: pagination
+            });
+            this.search();
+        };
+        this.listActions.getIconClass = (index) => {
+            const item = this.state.parentItems[index];
+            const search_target = item.search_target;
+            if(search_target == "keyword"){
+                return "fas fa-ellipsis-h item-icon";
+            }
+            if(search_target == "tag"){
+                return "fas fa-tag fa-lg item-icon";
+            }
+            return 'fas fa-square item-icon';
+        };
+        this.listActions.itemUpdated = () => {
+            window.electronAPI.invoke(
+                'nicoSearch:saveItems', this.state.parentItems);
+        };
         // main_obs.on("search:search-tag", async (args)=> {
         //     /** @type {{query:string, search_target:string}} */
         //     const { query, search_target } = args;
@@ -415,5 +419,8 @@ export default {
         this.update({
             parentItems: items
         });
+
+        window.electronAPI.invoke(
+            'nicoSearch:saveItems', items);
     }
 };

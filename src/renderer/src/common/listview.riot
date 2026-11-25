@@ -71,13 +71,24 @@
             color: white;
             background-color: #0f468d6b; 
         }
+        .item-icon {
+            font-size: 1.25rem;
+            margin-right: 5px;
+            color: royalblue;
+        }
+        .item-icon-selected {
+            color: red;
+        }
     </style>
     
     <ul class="listview-list">
         <li oncontextmenu={(e)=>showContextMenu(e, index)}
             class={`listview-item ${ state.selectedIndex === index ? 'selected' : '' }`} 
             each={ (item, index) in (state.items || []) } key={ item.id }>          
-            <div class="center-v item-body" onclick={ () => onItemClick(index) }>
+            <div tabindex="0" class="center-v item-body tg-item-body" 
+                onclick={ (e) => onItemClick(e, index) }
+                onkeydown={ (e) => onItemKeyDown(e, index) }>
+                <i class={`${ getItemIconClass(index) } item-icon ${ item.marked ? 'item-icon-selected' : '' }`}></i>
                 <slot list-item-data={ item } />
             </div>
             <div class="delete-button center-hv" title="削除"

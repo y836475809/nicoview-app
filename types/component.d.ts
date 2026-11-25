@@ -12,14 +12,11 @@ global {
     // ListView
     interface ListItem {
         id: Symbol;
+        marked: boolean;
     }
     interface ListViewProps {
         items: ListItem[];
-        actions: {
-            click: (index: number) => void;
-            delete: (index: number) => void;
-            move: (index1: number, index2: number) => void;
-        };
+        actions: ListViewAcitons;
     } 
     interface ListViewState {
         items: ListItem[];
@@ -27,15 +24,31 @@ global {
     } 
     type ListViewBase = import('riot').RiotComponent<ListViewProps, ListViewState>;
     interface ListViewCustom extends ListViewBase {
-        moveFromTop: number;
-        moveToIndex: number|null;
+        timerId: NodeJS.Timeout|undefined;
+
         getListItemElem(index: number): HTMLElement;
         moveItem(fromIndex: number, toIndex: number): void;
         showContextMenu(e: Event, index: number): void;
-        onItemClick(index: number): void;
+        getItemIconClass(index: number): string;
+        onItemClick(e: MouseEvent, index: number): void;
+        onItemKeyDown(e: KeyboardEvent, index: number): void;
         onItemDelete(index: number): void;
     }
     type ListViewComponent = Partial<ListViewCustom> & ThisType<ListViewCustom>;
+
+    // bookmark
+    type BookmarkState = {
+    } & ListViewLogicState<BookmarkItem>;
+    type BookmarkBase = import('riot').RiotComponent<
+        {}, 
+        BookmarkState>;
+    interface BookmarkCustom extends BookmarkBase, 
+            ListViewLogic<BookmarkItem> {
+        getTitle(item: BookmarkItem): string;
+        loadItems(): Promise<void>;    
+    };
+    type BookmarkComponent = Partial<BookmarkCustom> 
+        & ThisType<BookmarkCustom>;
 
     // Library
     interface LibraryViewProps {
@@ -75,16 +88,17 @@ global {
     interface ListViewAcitons {
         click: (index: number) => void;
         delete: (index: number) => void;
-        move: (index1: number, index2: number) => void;
+        move: (fromIndex: number, toIndex: number) => void;
+        changeMark: (index: number, marked: boolean) => void;
+        getIconClass: (index: number) => string;
+        itemUpdated: () => void;
     }
     interface ListViewLogicState<T> {
          parentItems: T[]   
     }
     interface ListViewLogic<T> {
         state: ListViewLogicState<T>
-        listActions?: ListViewAcitons;
-        getItemicon(item: T): string;
-        listItemClick(index: number): void;
+        listActions: ListViewAcitons;
         onBeforeMount(props: any):void;
     }
 

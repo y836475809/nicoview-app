@@ -16,14 +16,6 @@
             background-color: var(--control-color);
         }
         
-        .item-icon {
-            margin-right: 5px;
-            color: royalblue;
-        }
-        .item-icon-selected {
-            margin-right: 5px;
-            color: red;
-        }
         .item-text {
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -33,11 +25,8 @@
     </style>    
 
     <aside class="sidebar">
-        <listview items={ state.parentItems } 
-            actions={ listActions }>
-            <i class={`fas fa-bookmark fa-lg ${listItemData.marked ? 'item-icon-selected' : 'item-icon'}`}></i>
-            <div class="item-text item-body" 
-                title={ getTitle(listItemData) }>
+        <listview items={ state.parentItems } actions={ listActions }>
+            <div class="item-text" title={ getTitle(listItemData) }>
                 { getTitle(listItemData) }
             </div>
         </listview>

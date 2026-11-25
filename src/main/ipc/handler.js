@@ -97,32 +97,9 @@ export function registerListViewHandlers(){
     myIpcMain.handle('listView:showContextMenu', async (event) => {
         const cmd = await popupContextMenu(event.sender, [
             {
-                label: '上へ移動1',
-                command: 'itemMoveUp1'
-            },
-            {
-                label: '上へ移動5',
-                command: 'itemMoveUp5'
-            },
-            {
-                label: '一番上へ移動',
-                command: 'itemMoveTop'
-            },
-            {
-                label: 'separator',
-            },
-            {
-                label: '下へ移動1',
-                command: 'itemMoveDown1'
-            },
-            {
-                label: '下へ移動5',
-                command: 'itemMoveDown5'
-            },
-            {
-                label: '一番下へ移動',
-                command: 'itemMoveBottom'
-            }, 
+                label: 'マーク切り替え',
+                command: 'toggleMark'
+            }
         ]);
         return cmd;
     }); 

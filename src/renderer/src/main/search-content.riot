@@ -141,10 +141,6 @@
             height: 100%;
             background-color: var(--control-color);
         }
-        .item-icon {
-            margin-right: 5px;
-            color: royalblue;
-        }
         .content-container {
             width: calc(100% - 250px);
             height: 100%;
@@ -206,7 +202,6 @@
     <div class="parent-container">
         <div class="sidebar-container">
             <listview items={ state.parentItems } actions={ listActions }>
-                <i class={getItemicon(listItemData)}></i>
                 <div>{ listItemData.query }</div>
             </listview>
         </div>

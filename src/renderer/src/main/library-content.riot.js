@@ -75,19 +75,27 @@ export default {
                 tableRows: tableRows,
             });
         });
-        
-        this.loadItems();
-    },
-    listItemClick(index){
-        const item = this.state.parentItems[index];
-        const query = item.query;
-        this.setSearchInputValue(query);
-        const words = query.split(/\s+/);
-        this.filterItems(words);
 
-        this.update({
-            searchIconActive: true
-        });
+        this.listActions.click = (index) => {
+            const item = this.state.parentItems[index];
+            const query = item.query;
+            this.setSearchInputValue(query);
+            const words = query.split(/\s+/);
+            this.filterItems(words);
+
+            this.update({
+                searchIconActive: true
+            });
+        };
+        this.listActions.getIconClass = (index) => {
+            return 'fas fa-square';
+        };
+        this.listActions.itemUpdated = () => {
+            window.electronAPI.invoke(
+                'library:updateSearchItems', this.state.parentItems);
+        };
+
+        this.loadItems();
     },
     getGridItemInfos(id){
         const item = this.gridTableItems.get(id);
@@ -253,6 +261,9 @@ export default {
             searchIconActive: true,
             parentItems: items
         });
+
+        window.electronAPI.invoke(
+            'library:updateSearchItems', items);
     },
     /**
      * 

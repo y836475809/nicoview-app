@@ -83,10 +83,6 @@
             background-color: var(--control-color);
 
         }
-        .item-icon {
-            margin-right: 5px;
-            color: royalblue;
-        }
         .library-content-container {
             width: calc(100% - 250px);
             height: 100%;
@@ -103,12 +99,8 @@
     
     <div class="library-container">
         <div class="library-sidebar">
-            <listview items={ state.parentItems } 
-                actions={ listActions }>
-                <i class="fas fa-square item-icon"></i>
-                <div class="item-body">
-                    { listItemData.title }
-                </div>
+            <listview items={ state.parentItems } actions={ listActions }>
+                { listItemData.title }
             </listview>
         </div>
         <div class="library-content-container">

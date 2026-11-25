@@ -10,29 +10,35 @@ export function getListViewLogic(){
             parentItems: []
         },
 
-        listActions: undefined,
-        // listActions: 
-        getItemicon(item){return '';},
-        listItemClick(index){},
+        listActions: {
+            click: (index) => {},
+            changeMark: (index, marked) => {},
+            getIconClass: (index) => { return ''; },
+            delete: (index) => {},
+            move: (formIndex, toIndex) => {},
+            itemUpdated: () => {}
+        },
 
         onBeforeMount(props) {
-            this.listActions = {
-                click: (index) => this.listItemClick(index),
-                delete: (index) => {
-                    const items = [...this.state.parentItems];
-                    items.splice(index, 1); 
-                    this.update({
-                        parentItems: items
-                    });
-                },
-                move: (formIndex, toIndex) => {
-                    const updatedList = [...this.state.parentItems];
-                    const [movedItem] = updatedList.splice(formIndex, 1);
-                    updatedList.splice(toIndex, 0, movedItem);
-                    this.update({
-                        parentItems: updatedList
-                    });
-                }
+            this.listActions.delete = (index) => {
+                const items = [...this.state.parentItems];
+                items.splice(index, 1); 
+                this.update({
+                    parentItems: items
+                });
+            };
+            this.listActions.move = (formIndex, toIndex) => {
+                const updatedList = [...this.state.parentItems];
+                const [movedItem] = updatedList.splice(formIndex, 1);
+                updatedList.splice(toIndex, 0, movedItem);
+                this.update({
+                    parentItems: updatedList
+                });
+            };
+            this.listActions.changeMark = (index, marked) => {
+                const item = this.state.parentItems[index];
+                item.marked = marked;
+                this.update();
             };
         },
     };

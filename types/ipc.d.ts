@@ -60,19 +60,13 @@ type IpcChannels = {
   'history:getItems': (event: MainEvent) => Promise<HistoryItem[]>;
   'history:saveItems': (event: MainEvent, items: HistoryItem[]) => Promise<void>;
 
-  'mylist:fetchPage': (event: MainEvent, mylistId: string) => Promise<MyListItem>;
   'mylist:getItems': (event: MainEvent) => Promise<MyListItem[]>;
   'mylist:saveItems': (event: MainEvent, items: MyListItem[]) => Promise<void>;
-  'mylist:loadPage': (event: MainEvent, mylistId: string) => Promise<void>;
-  'mylist:getPage': (event: MainEvent, mylistId: string) => Promise<MyListItem>;
-  'mylist:savePage': (event: MainEvent, mylistId: string) => Promise<void>;
-  'mylist:deletPage': (event: MainEvent, mylistId: string) => Promise<void>;
-  'mylist:saveImageCache': (event: MainEvent, mylistIds: string[]) => Promise<void>;
-  'mylist:getImageHtml': (event: MainEvent, mylistId: string, url: string) => Promise<string>;
-  'mylist:loadImageCache': (event: MainEvent, mylistIds: string[], mylistId: string) => Promise<void>;
-  'mylist:setImageIds': (event: MainEvent, mylistIds: string[]) => Promise<void>;
-  'mylist:setImage': (event: MainEvent, mylistId: string, url: string, base64Data: string) => Promise<void>;
-  'mylist:existsImage': (event: MainEvent, mylistId: string, url: string) => Promise<boolean>;
+  'mylist:existsSaved':  (event: MainEvent, mylistId: string) => Promise<boolean>;
+  'mylist:getSavedPage':  (event: MainEvent, mylistId: string) => Promise<IpcResult<MyListPage>>;
+  'mylist:deleteSavedPage':  (event: MainEvent, mylistId: string) => Promise<IpcError|null>;
+  'mylist:savePage':  (event: MainEvent, mylistId: string, xml: string) => Promise<IpcError|null>;
+  'mylist:saveThumbnail':  (event: MainEvent, mylistId: string, thumbnailUrl: string, arrayBuffer: ArrayBuffer) => Promise<IpcError|null>;
   
   'stack:getItems': (event: MainEvent) => Promise<StackItem[]>;
   'stack:saveItems': (event: MainEvent, items: StackItem[]) => Promise<void>;

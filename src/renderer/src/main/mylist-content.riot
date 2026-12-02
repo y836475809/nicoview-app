@@ -32,18 +32,12 @@
             color: black;
         }
 
-        .update-button {
-            width: var(--control-height);
-            height: var(--control-height);
-        }
-
         .add-mylist-button {
             width: var(--control-height);
             height: var(--control-height);
             background-color: rgba(0, 0, 0, 0);
         }
 
-        .update-button,
         .add-mylist-button {
             cursor: pointer;
         }
@@ -68,26 +62,6 @@
             background-color: white;
         }
 
-        .mylist-grid-container {
-            width: 100%;
-            height: calc(100% - var(--description-height) 
-                - var(--control-height) - var(--margin) * 3);
-            overflow: hidden;
-        }
-
-        .mylist-grid-img-holder {
-            width: 100%;
-            height: 100%;
-            display: flex; 
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mylist-grid-thumb {
-            max-width: 180px;
-            height: auto;
-        }
-
         .parent-container {
             display: flex;
             height: 100%;
@@ -97,14 +71,6 @@
             width: 250px;
             height: 100%;
             background-color: var(--control-color);
-        }
-        .item-icon {
-            margin-right: 5px;
-            color: royalblue;
-        }
-        .item-icon-selected {
-            margin-right: 5px;
-            color: red;
         }
         .content-container {
             width: calc(100% - 250px);
@@ -116,33 +82,98 @@
             overflow: hidden;
             width: 100%;
         }
+        .virtual-grid-container {
+            width: 100%;
+            height: calc(100% - var(--description-height) - var(--control-height) - var(--margin) * 3);
+        }
     </style>      
 
     <div class="parent-container">
         <div class="sidebar-container">
             <listview items={ state.parentItems } actions={ listActions }>
-                <i class={`fas fa-square ${listItemData.marked ? 'item-icon-selected' : 'item-icon'}`}></i>
                 <div class="item-text" 
                     title={ `[${listItemData.creator}] ${listItemData.title}` }>
                     { `[${listItemData.creator}] ${listItemData.title}` }
                 </div>
             </listview>
         </div>
-    <div class="content-container">
-    <div class="mylist-container">
-        <input class="mylist-input" type="text" placeholder="mylist/id or user/id" onkeydown={onkeydownUpdateMylist}/>
-        <div class="update-button center-hv" title="更新", onclick={onclickUpdateMylist}>
-            <i class="fas fa-redo-alt"></i>
+        <div class="content-container">
+            <div class="mylist-container">
+                <input class="mylist-input" type="text" placeholder="mylist/id or user/id" onkeydown={onkeydownMylistInput}/>
+                <div class="add-mylist-button center-hv" title="リストに追加" onclick={onclickAddMylistItem}>
+                    <i class={ state.isCurrentFav ? "fas fa-star fav-mark" : "far fa-star" }></i>
+                </div>
+            </div>
+            <div class="mylist-description">
+                {state.mylistDescription}
+            </div>
+            <template if={ state.columns.length > 0 }>
+                <div class="virtual-grid-container">
+                    <virtual-grid-table
+                    on-context-menu={ onGridContextMenu }
+                    rows={ state.tableRows }
+                    columns={ state.columns }
+                    row-height={ 150 }
+                    buffer-count={ 5 }
+                    scroll-pos-reset={ false }>
+                    <template slot="cell">
+                        <template if={ column.key === "thumbImg" }>
+                            <img src={ getGridItem(row.id).thumb_img } class="sample-img"/>
+                        </template>
+                        <template if={ column.key === "title" }>
+                            { getGridItem(row.id).title }
+                        </template>
+                        <template if={ column.key === "command" }>
+                            <div style="display:flex; flex-wrap: wrap;">
+                                <button each={ cmd in [
+                                    {action: "play", title:"再生", icon:"fas fa-play"},
+                                    {action: "playOnline", title:"オンラインで再生", icon:"fa-solid fa-circle-play"},
+                                    {action: "stack", title:"後で見る", icon:"fas fa-stream"},
+                                    {action: "bookmark", title:"ブックマーク", icon:"fas fa-bookmark"},
+                                    {action: "download", title:"ダウンロードに追加", icon:"fas fa-download"},
+                                    {action: "copyVideoUrl", title:"動画urlをコピー", icon:"fas fa-copy"},
+                                ]} class="center-hv nico-grid-button" 
+                                    title={cmd.title} 
+                                    onclick={ () => cmdButtonClick(row.id, cmd.action) }>
+                                    <i class={cmd.icon}></i>
+                                </button>
+                            </div>
+                        </template>
+                        <template if={ column.key === "info" }>
+                            <div style="display:flex; flex-direction:column;">
+                                <div style="display:flex; flex-direction:column; margin-bottom:10px;">
+                                    <div each={ info in getGridItemInfos(row.id) } >
+                                        {info}
+                                    </div>
+                                </div>
+                                <template if={ row.saved }>
+                                    <div title="ローカル保存済み"
+                                        class="center-hv nico-grid-state-content nico-grid-state-saved">
+                                        <i class="fas fa-hdd"></i>
+                                    </div>
+                                </template>
+                                <template if={ row.download }>
+                                    <div title="ダウンロード登録済み" 
+                                        class="center-hv nico-grid-state-content nico-grid-state-reg-download">
+                                        <i class="fas fa-download"></i>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template if={ column.key === "description" }>
+                            { getGridItem(row.id).description }
+                        </template>
+                        <template if={ column.key === "date" }>
+                            { getGridItem(row.id).date }
+                        </template>
+                        <template if={ column.key === "length" }>
+                            { getGridItem(row.id).length }
+                        </template>
+                    </template>
+                    </virtual-grid-table>
+                </div>
+            </template>
         </div>
-        <div class="add-mylist-button center-hv" title="マイリストを保存" onclick={onclickSaveMylist}>
-            <i class={getIconClass()}></i>
-        </div>
-    </div>
-    <div class="mylist-description">{state.mylist_description}</div>
-    <div class="mylist-grid-container">
-        <nico-grid if={state.gridData} ...{state.gridData}></nico-grid>
-    </div>
-    </div>
     </div>
     <modal-dialog if={ state.dialogEmitter }  emitter={ state.dialogEmitter } ></modal-dialog>
     

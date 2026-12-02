@@ -85,7 +85,7 @@ interface MyListVideoItem {
 }
 
 // mylist
-interface MyListItem {
+interface MyListPage {
     title: string;
     mylist_id: string;
     link: string;
@@ -574,4 +574,10 @@ interface IpcResult<T> {
         message: string;
         stack: string;  
     };
+}
+
+interface IpcError {
+    name: string;
+    message: string;
+    stack: string;
 }

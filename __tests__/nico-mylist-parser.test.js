@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path  from 'node:path';
+import { NicoMylistParser } from '#lib/nico-mylist.js';
+
+const __dirname = import.meta.dirname;
+
+test('parse mylist', () => {
+    const parser = new NicoMylistParser();
+    const xml = fs.readFileSync(path.join(__dirname, "data", "mylist00000000.xml"), "utf-8");
+    const mylist = parser.parse("mylist/00000000", xml);
+
+    assert.deepEqual(mylist, {
+        title: "マイリスト1",
+        mylist_id:"mylist/00000000",
+        link: "http://www.nicovideo.jp/mylist/00000000",
+        description: "説明\n動画マイリスト",
+        creator: "user1",
+        items: [
+            {
+                no: 1,
+                title: "動画3",
+                video_id: "sm12345678",
+                link: "http://www.nicovideo.jp/watch/sm12345678",
+                description: "動画3メモ",
+                thumb_img: "http://tn.smilevideo.jp/smile?i=12345678.63399.M",
+                length: "100:10",
+                date: "2000年1月3日 03：03：03",
+            },
+            {
+                no: 2,
+                title: "動画2",
+                video_id: "sm20",
+                link: "http://www.nicovideo.jp/watch/sm20",
+                description: "動画2メモ1\n動画2メモ2\n動画2メモ3",
+                thumb_img: "http://tn.smilevideo.jp/smile?i=20.M",
+                length: "50:50",
+                date: "2000年1月2日 02：02：02",
+            },
+            {
+                no: 3,
+                title: "動画1",
+                video_id: "sm10",
+                link: "http://www.nicovideo.jp/watch/sm10",
+                description: `動画1説明1\n動画1説明2\n動画1説明3\n動画1説明4`,
+                thumb_img: "http://tn.smilevideo.jp/smile?i=10",
+                length: "0:10",
+                date: "2000年1月1日 01：01：01",
+            }
+        ]
+    });
+});
+
+test("parse mylist empty xml", () => {
+    const parser = new NicoMylistParser();
+    assert.throws(() => parser.parse("mylist/00000000", ""));
+});
+
+test("parse mylist error xml", () => {
+    const parser = new NicoMylistParser();
+    assert.throws(() => parser.parse("mylist/00000000", "<xml>"));
+});
+
+test("parse mylist null", () => {
+    const parser = new NicoMylistParser();
+    assert.throws(() => parser.parse("mylist/00000000", null));
+});

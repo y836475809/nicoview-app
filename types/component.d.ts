@@ -223,6 +223,38 @@ global {
     type DownloadViewComponent = Partial<DownloadViewCustom> 
         & ThisType<DownloadViewCustom>;
     
+    // mylist
+    interface MylistViewProps {
+    } 
+    type MylistViewState = {
+        isCurrentFav: boolean;
+        mylistDescription: string;
+        dialogEmitter: DialogEmitter;
+    } & ListViewLogicState<MyListItem> 
+      & GridTableLogicState;
+    type MylistViewBase = import('riot').RiotComponent<
+        MylistViewProps, 
+        MylistViewState>;
+    interface MylistViewCustom extends MylistViewBase, 
+            ListViewLogic<MyListItem>, 
+            GridTableLogic<MyListVideoItem> {
+        getGridItemInfos(id: string): string[];
+        
+        loadItems(): Promise<void>;
+
+        getInputMylistId(): string;
+        setInputMylistId(mylistId: string): void;
+        hasMylistIdListItem(mylistId: string): boolean;
+
+        getMylistPage(mylistId: string): Promise<MyListPage|null>;
+        setMylistPage(mylistPage: MyListPage): Promise<void>;
+        addMylistitem(item: MyListItem): Promise<void>;
+
+        onkeydownMylistInput(e: KeyboardEvent): Promise<void>;
+        onclickAddMylistItem(): Promise<void>;
+    };
+    type MylistViewComponent = Partial<MylistViewCustom> 
+        & ThisType<MylistViewCustom>;
 
     // Grid
     interface GridTableRow {

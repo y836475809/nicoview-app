@@ -194,6 +194,11 @@ interface StackItem {
     time: number;
 }
 
+// 後で見る(スタック)の表示用
+interface StackListItem extends StackItem {
+    id: symbol;
+}
+
 /**
  * ニコニコ動画コメントのスレッド情報
  * @typedef {Object} CommentThreadItem

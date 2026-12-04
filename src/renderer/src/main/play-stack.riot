@@ -2,50 +2,22 @@
     <style>
         :host {
             --page-width: 300px;
-            --item-height: 80px;
-            --thumb-size: 80px;
+            --item-height: 100px;
+            --thumb-size: 100px;
             --icon-size: 40px;
-            --item-duration: 300ms;
         }
 
-        .stack-container {
+        .parent-container {
             width: var(--page-width);
             min-height: 80px;
             max-height: calc(100vh 
                 - var(--right-sidebar-page-top) - 30px);
             overflow-x: hidden;
         }
-
-        .stack-item {
-            display: flex;
-            height: var(--item-height);
-            border-bottom: 1px solid lightgrey;
-            cursor: pointer;
-            overflow: hidden;
-        }
-        .stack-item-hide { 
-            height: 0;  
-        } 
-        .stack-item-show-anime {
-            height: var(--item-height);
-            transition: height var(--item-duration);
-        }
-        .stack-item-hide-anime {
-            height: 0;
-            transition: height var(--item-duration);
-        }
-        .stack-item:hover {
-            background-color: #6190cd6b;
-        }
-        
         .thumb {
             object-fit: contain;
             width: var(--thumb-size);
             height: var(--thumb-size);
-        }
-        .title-wraper {
-            width: calc(100% - var(--thumb-size) - var(--icon-size) - 5px);
-            height: 100%;
         }
         .title {
             margin-left: 5px;
@@ -53,12 +25,15 @@
             text-overflow: ellipsis;
             white-space: nowrap;
             overflow: hidden;
+            font-size: 1.15rem;
         }
-
         .delete-button {
             opacity: 0;
+            position: absolute;
+            right: 10px;
+            cursor: pointer;
         }
-        .stack-item:hover > .delete-button {
+        .item-content:hover > .delete-button {
             opacity: 1;
         }
         .delete-button > i {
@@ -69,27 +44,70 @@
             color: black;
         }
 
-        .thumb,
-        .title,
-        .delete-button {
+        /* 追加 */
+        @keyframes expandHeight {
+            from {
+                grid-template-rows: 0fr;
+                opacity: 0;
+            }
+            to {
+                grid-template-rows: 1fr;
+                opacity: 1;
+            }
+        }
+        /* 外側の要素 */
+        .item-wrapper {
+            display: grid;
+            animation: expandHeight 0.35s ease-out forwards;
             user-select: none;
+            border-bottom: 1px solid lightgrey;
+        }
+        /* 内側の要素 */
+        .item-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+        /* 中身 */
+        .item-content {
+            position: relative;
+            display: flex;
+            height: var(--item-height);
+        }
+        .item-content:hover {
+            background-color: #6190cd6b;
+        }
+
+        /* 削除 */
+        @keyframes collapseHeight {
+            from {
+                grid-template-rows: 1fr;
+                opacity: 1;
+            }
+            to {
+                grid-template-rows: 0fr;
+                opacity: 0;
+            }
+        }
+        .item-wrapper.is-removing {
+            animation: collapseHeight 0.3s ease-in forwards;
         }
     </style>
 
-    <div class="stack-container">
-        <div class={getItemClass(item)} data-id={i} title={item.title} each={ (item, i) in state.items }>
-            <img class="thumb" src={item.thumb_img} loading="lazy" onclick={onclickItem.bind(this,item)}/>
-            <div class="title-wraper center-v" onclick={onclickItem.bind(this,item)}>
-                <div style="display:flex; flex-direction:column;">
-                    <div class="title">
-                        {item.title}
-                    </div> 
-                    <div class="title">{getTime(item)}</div>
+    <div class="parent-container">
+        <div class="item-wrapper { state.isRemoving === item.id ? 'is-removing' : '' }" 
+            key={ item.id } each={ (item, i) in state.items }
+            onanimationend={ (e) => handleAnimationEnd(e, item) }>
+            <div class="item-inner">
+                <div class="item-content center-v" title={ item.title } >
+                    <img class="thumb" src={ item.thumb_img } loading="lazy" onclick={ () => onclickItem(i) }/>
+                    <div class="title" onclick={ () => onclickItem(i) }>
+                        <div>{ item.title }</div> 
+                        <div>{ getTime(i) }</div>
+                    </div>
+                    <div class="delete-button center-v" title="削除" onclick={ () => onclickDelete(i) }>
+                        <i class="fas fa-times"></i>
+                    </div>
                 </div>
-            </div>
-            <div class="delete-button center-hv" title="削除"
-                onclick={onclickDelete.bind(this,i)}>
-                <i class="fas fa-times"></i>
             </div>
         </div>
     </div>

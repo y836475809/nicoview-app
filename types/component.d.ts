@@ -256,6 +256,26 @@ global {
     type MylistViewComponent = Partial<MylistViewCustom> 
         & ThisType<MylistViewCustom>;
 
+    // stack
+    type StackViewState = {
+        items: StackListItem[];
+        isRemoving: symbol|null;
+    }
+    type StackViewBase = import('riot').RiotComponent<{}, StackViewState>;
+    interface StackViewCustom extends StackViewBase {
+        initGridTable(): void;
+        loaditems(): Promise<void>;
+        getTime(index: number): string;
+        saveStackItems(): Promise<void>;
+        addItem(item: StackItem): Promise<void>;
+
+        onclickItem(index: number): void;
+        onclickDelete(index: number): void;
+        handleAnimationEnd(e: Event, targetItem: StackListItem): void;
+    }
+    type StackViewComponent = Partial<StackViewCustom> 
+        & ThisType<StackViewCustom>;
+
     // Grid
     interface GridTableRow {
         id: string;

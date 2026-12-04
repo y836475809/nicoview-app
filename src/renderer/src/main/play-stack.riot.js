@@ -1,89 +1,78 @@
 import { toTimeString } from "#lib/time-format.js";
-import { window_obs } from "#lib/my-observable.js";
 
 
-/** @type {MyObservable} */
-const main_obs = window_obs;
-
+/** @type {StackViewComponent} */
 export default {
-    state:{
-        /** @type {StackItem[]} */
-        items:[]
+    state: {
+        items:[],
+        isRemoving: null,
     },
-    item_duration:300,
+
     onBeforeMount() {
-        /**
-         * 
-         * @param {StackItem} item 
-         * @returns {string}
-         */
-        this.getTime = (item) => {
-            const time = item.time?item.time:0;
-            return toTimeString(time);
-        };
         window.electronAPI.on('stack:additem', async (item) => {
-            this.addItems([item]);
+            await this.addItem(item);
         });
-
-        this.getItemClass = (item) => {
-            return`stack-item center-v ${item.state}`;
-        };
     },
-    async onMounted() {
-        const prop = getComputedStyle(this.root).getPropertyValue("--item-duration");
-        this.item_duration = parseInt(prop);
-
-        const items = await window.electronAPI.invoke('stack:getItems');
-        this.state.items = items.concat(this.state.items);
-        this.update();
+    onMounted() {
+        this.loaditems();
     }, 
-    /**
-     * 
-     * @param {StackItem[]} items 
-     */
-    addItems(items) {
-        items.forEach(item => {
-            item.state = "stack-item-hide";
+    async loaditems(){
+        const items = await window.electronAPI.invoke('stack:getItems');
+        const stackListItems = items.map(item => {
+            return {
+                ...item,
+                id: Symbol('user_id') // 一意の識別子を生成
+            };
+        }) ;
+        this.update({
+            items: stackListItems
+        }); 
+    },
+    getTime(index){
+        const item = this.state.items[index];
+        const time = item.time;
+        return toTimeString(time);
+    },
+    async saveStackItems(){
+        const stackItems = this.state.items.map(item => {
+            const { id, ...stackItem } = item;
+            return stackItem;
         });
-        this.state.items = items.concat(this.state.items);
-        this.update();
-
-        setTimeout(() => { 
-            this.state.items.forEach(item => {
-                item.state = "stack-item-show-anime";
-            });
-            this.update();
-        }, 50);
+        await window.electronAPI.invoke('stack:saveItems', stackItems);
     },
-    /**
-     * 
-     * @param {StackItem} item 
-     * @param {Event} e 
-     */
-    onclickItem(item, e) { // eslint-disable-line no-unused-vars
-        window.electronAPI.invoke('player:play', item.video_id, false)
+    async addItem(item) {
+        this.update({
+            items: [
+                {
+                    ...item,
+                    id: Symbol('user_id') // 一意の識別子を生成
+                },
+                ...this.state.items
+            ]
+        });
+        await this.saveStackItems();
     },
-    /**
-     * 
-     * @param {number} i 
-     * @param {Event} e 
-     */
-    onclickDelete(i, e) { // eslint-disable-line no-unused-vars
-        this.state.items[i].state = "stack-item-hide-anime";
-        this.update();
+    onclickItem(index) {
+        const item = this.state.items[index];
+        window.electronAPI.invoke('player:play', item.video_id, false);
+    },
+    onclickDelete(index) {
+        const item = this.state.items[index];
+        this.update({
+            isRemoving: item.id
+        });   
+    },
+    handleAnimationEnd(e, targetItem) {
+        // 子要素のアニメーション完了イベント（バブリング）を無視し、
+        // かつ削除アニメーション（collapseHeight）が終わった時だけ処理する
+        if (e.target !== e.currentTarget || targetItem.id !== this.state.isRemoving) {
+            return;
+        }
 
-        setTimeout(async () => { 
-            this.state.items.splice(i, 1);
-            this.state.items.forEach(item=>{
-                item.state = "";
-            });
-            this.update();
-            /** @type {StackItem[]} */
-            const cp_items = JSON.parse(JSON.stringify(this.state.items));
-            cp_items.forEach(item => {
-                delete item.state;
-            });
-            await window.electronAPI.invoke('stack:saveItems', cp_items);
-        }, this.item_duration);   
+        this.update({
+            items: this.state.items.filter(item => item.id !== targetItem.id),
+            isRemoving: null
+        });
+        this.saveStackItems();
     }
 };

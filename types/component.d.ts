@@ -263,7 +263,6 @@ global {
     }
     type StackViewBase = import('riot').RiotComponent<{}, StackViewState>;
     interface StackViewCustom extends StackViewBase {
-        initGridTable(): void;
         loaditems(): Promise<void>;
         getTime(index: number): string;
         saveStackItems(): Promise<void>;
@@ -275,6 +274,21 @@ global {
     }
     type StackViewComponent = Partial<StackViewCustom> 
         & ThisType<StackViewCustom>;
+
+    // setting
+    type SettingViewBase = import('riot').RiotComponent<{}, {}>;
+    interface SettingViewCustom extends SettingViewBase {
+        setInputValue(selector: string, value: string): void;
+        getInputValue(selector: string): string;
+        setCheckValue(selector: string, value: boolean): void;
+        setupConfigValues(): Promise<void>;
+        
+        onclickSelectDataDir(): Promise<void>;
+        onclickSelectDownloadDir(): Promise<void>;
+        onclickSelectffmpegPath(): Promise<void>;
+    }
+    type SettingViewComponent = Partial<SettingViewCustom> 
+        & ThisType<SettingViewCustom>;
 
     // Grid
     interface GridTableRow {

@@ -44,7 +44,8 @@ export default {
             window.electronAPI.invoke(
                 'bookmark:saveItems', items);
         });
-
+    },
+    onMounted(props, state) {
         this.loadItems();
     },
     getTitle(item) {

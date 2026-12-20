@@ -298,7 +298,7 @@ export default {
                 'showErrorMsgBox' ,`ダウンロード中`);
             return;
         }
-        const wait_time = 1;
+        const wait_time = 10;
 
         /** @type {string} */
         let video_id = '';

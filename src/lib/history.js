@@ -1,14 +1,17 @@
 
 export class History {
+    constructor(){
+        /** @type {number} */
+        this.history_max = 50;
+        /** @type {HistoryItem[]} */
+        this.history_items = [];
+    }
     /**
      * 
      * @param {number} history_max 履歴保存最大数
      */
     setup(history_max){
-        /** @type {number} */
         this.history_max = history_max;
-
-        /** @type {HistoryItem[]} */
         this.history_items = [];
     }
 
@@ -50,8 +53,7 @@ export class History {
                 thumb_img: new_item.thumb_img,
                 video_id: new_item.video_id,
                 title: new_item.title,
-                play_date: Date.now(), 
-                time: 0             
+                play_date: Date.now()           
             }); 
         }else{
             let item = this.history_items[index];

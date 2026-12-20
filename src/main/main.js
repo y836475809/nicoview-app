@@ -316,7 +316,7 @@ app.on("window-all-closed", () => {
 
 app.on("activate", () => {
     // macOS では、ドックをクリックされた時にウィンドウがなければ新しく作成する。
-     const win = getWindow('main');
+    const win = getWindow('main');
     if (win === null) {
         createMainWindow(config);
     }

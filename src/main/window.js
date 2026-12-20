@@ -140,13 +140,13 @@ export async function createPlayerWindow(config) {
  * @returns {BrowserWindow|null}
  */
 export function getWindow(name) {
-  if (name === 'main' && mainId) {
-    return BrowserWindow.fromId(mainId);
-  }
-  if (name === 'player' && playerId) {
-    return BrowserWindow.fromId(playerId);
-  }
-  return null;
+    if (name === 'main' && mainId) {
+        return BrowserWindow.fromId(mainId);
+    }
+    if (name === 'player' && playerId) {
+        return BrowserWindow.fromId(playerId);
+    }
+    return null;
 }
 
 /**

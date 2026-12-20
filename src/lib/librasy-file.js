@@ -35,10 +35,10 @@ export class LibraryJsonFiles {
         const text = await fs.promises.readFile(filePath, 'utf-8');
         /** @type {any[]} */
         const cts = JSON.parse(text);
-         /** @type {CommentChat[]} */
+        /** @type {CommentChat[]} */
         const cs = cts.filter(o=>Object.hasOwn(o, 'chat'))
         // .map(o => o.chat)
-        .filter(c => !Object.hasOwn(c.chat, 'deleted'));
+            .filter(c => !Object.hasOwn(c.chat, 'deleted'));
         return cs;
     }
 
@@ -148,8 +148,8 @@ export function parseXmlCommentChats(xml) {
     const commentChats = $('chat').filter((_, elm) => {
         return !$(elm).attr('deleted');
     }).map((_, elm) => {
-        const chatElm = $(elm) 
-        const fork = chatElm.attr('fork')
+        const chatElm = $(elm);
+        const fork = chatElm.attr('fork');
         return {
             chat:{
                 content: chatElm.text(),
@@ -159,7 +159,7 @@ export function parseXmlCommentChats(xml) {
                 user_id: fork ? 'owner' : chatElm.attr('user_id') ?? 'user',
                 vpos: parseInt(chatElm.attr('vpos') ?? '0'),
             }
-        }
+        };
     }).get();
     return commentChats;
 }
@@ -278,7 +278,7 @@ export async function getPlayDataFromLibrary(item){
         thumbInfo = await lf.getThumbInfo();
         commentChats = await lf.getCommentChats();
     } else if(dataType === 'xml'){
-         const lf = new LibraryXmlFiles(
+        const lf = new LibraryXmlFiles(
             item.dirpath, item.video_id, item.common_filename, item.video_type);
         sourceUrl = lf.videoPath;
         thumbInfo = await lf.getThumbInfo();

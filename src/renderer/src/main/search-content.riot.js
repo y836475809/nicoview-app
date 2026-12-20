@@ -151,7 +151,7 @@ export default {
         await this.search();
     },
 
-    async onBeforeMount(props) {
+    onBeforeMount(props) {
         listViewLogic.onBeforeMount.call(this, props);
 
         this.nicoSearchSelects = {

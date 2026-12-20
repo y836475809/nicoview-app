@@ -66,7 +66,7 @@ export default {
                 clearTimeout(this.timerId); 
                 this.moveItem(index, index + move);
                 this.timerId = setTimeout(() => {
-                   this.props.actions.itemUpdated();
+                    this.props.actions.itemUpdated();
                 }, 500);     
             }
         }

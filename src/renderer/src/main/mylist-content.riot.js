@@ -159,10 +159,9 @@ export default {
         //         }
         //     }   
         // });
-
-        this.loadItems();
     },
     onMounted() {
+        this.loadItems();
     },
     async loadItems() {
         /** @type {GridTableColumn[]} */
@@ -261,7 +260,7 @@ export default {
         }
     },
     hasMylistIdListItem(mylistId) {
-        const mylistIds = this.state.parentItems.map(item => item.mylist_id)
+        const mylistIds = this.state.parentItems.map(item => item.mylist_id);
         return mylistIds.includes(mylistId);
     },
     async onkeydownMylistInput(e) { 
@@ -285,7 +284,7 @@ export default {
         }
         
         const nicoMylist = new NicoMylist();
-            this.state.dialogEmitter.emit('dialog:open', {
+        this.state.dialogEmitter.emit('dialog:open', {
             showok: false,
             showcancel: true,
             message: "更新中..."

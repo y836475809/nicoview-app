@@ -94,7 +94,8 @@ export default {
             window.electronAPI.invoke(
                 'library:updateSearchItems', this.state.parentItems);
         };
-
+    },
+    onMounted(props, state) {
         this.loadItems();
     },
     getGridItemInfos(id){

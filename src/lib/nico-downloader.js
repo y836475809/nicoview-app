@@ -51,10 +51,10 @@ export class NicoDownloader {
             const parser = new NicoM3u8Parser();
             const parseData = await parser.parse(sourceUrl);
             if(parseData.maxHeight < 720){
-                // return {
-                //     message: "低画質",
-                //     state: 'skip'
-                // };
+                return {
+                    message: "低画質",
+                    state: 'skip'
+                };
             }
 
             let downloadCount = 0;

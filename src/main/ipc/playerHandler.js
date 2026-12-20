@@ -46,7 +46,7 @@ export function registerPlayerHandlers(config, sendPlayer){
                 label: 'ダウンロードに追加',
                 command: 'download'
             },
-                            {
+            {
                 label: '再読み込み',
                 command: 'reload'
             },

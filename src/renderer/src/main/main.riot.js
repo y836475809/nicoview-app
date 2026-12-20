@@ -46,7 +46,7 @@ export default {
         'mylist-content': MyListContent,
     },
 
-    async onBeforeMount() {
+    onBeforeMount() {
         this.mouse_gesture = new MouseGesture();
         this.mouse_gesture.enable = true;
         main_obs.on("main:update-mousegesture-config", (args)=>{
@@ -106,11 +106,11 @@ export default {
         //     main_obs.trigger("library:search", query);
         // });
     },
-    async onMounted() {
+    onMounted() {
         this.select_page("library");
         this.hideRightPage();
 
-        await this.updateDownloadBadge();
+        this.updateDownloadBadge();
     },
     /**
      * 
